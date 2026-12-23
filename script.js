@@ -4,11 +4,11 @@
 // =====================================
 
 function showMessage() {
-    alert("Welcome to Vanta Music! 🎵");
+    alert("Welcome to Vanta Music!");
 }
 
 // =====================================
-// MAIN MUSIC PLAYER
+// MAIN AUDIO PLAYER
 // =====================================
 
 const player = new Audio();
@@ -18,76 +18,46 @@ let songs = [];
 let currentIndex = -1;
 let shuffleEnabled = false;
 
-// =====================================
-// UPDATE SONG INFORMATION
-// =====================================
-
+window.vantaAlbumTracks = [];
 
 function updateSongInfo(song) {
     const title = song.trackName || song.title || "Unknown Song";
     const artist = song.artistName || "Unknown Artist";
 
-    // Get the actual album artwork
-    let artwork = song.artworkUrl100 ||
-                  song.artworkUrl ||
-                  song.image ||
-                  "https://placehold.co/300x300/151515/ffffff?text=Vanta+Music";
+    let artwork =
+        song.artworkUrl100 ||
+        song.artworkUrl ||
+        song.image ||
+        "https://placehold.co/300x300/151515/ffffff?text=Vanta+Music";
 
-    // Improve Apple Music artwork resolution
     artwork = artwork.replace("100x100bb", "600x600bb");
 
-    const elements = {
-        playerTitle: title,
-        playerArtist: artist,
-        popupTitle: title,
-        popupArtist: artist
-    };
-
-    Object.entries(elements).forEach(([id, value]) => {
-        const element = document.getElementById(id);
-        if (element) element.textContent = value;
+    ["playerTitle", "popupTitle"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = title;
     });
 
-    const cover = document.getElementById("playerCover");
-    const popupCover = document.getElementById("popupCover");
+    ["playerArtist", "popupArtist"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = artist;
+    });
 
-    [cover, popupCover].forEach(image => {
-        if (!image) return;
+    ["playerCover", "popupCover"].forEach(id => {
+        const image = document.getElementById(id);
 
-        image.onerror = function () {
-            this.onerror = null;
-            this.src = "https://placehold.co/300x300/151515/ffffff?text=Vanta+Music";
-        };
+        if (image) {
+            image.onerror = function () {
+                this.onerror = null;
+                this.src = "https://placehold.co/300x300";
+            };
 
-        image.src = artwork;
+            image.src = artwork;
+        }
     });
 }
 
-
 // =====================================
-// WATCH CURRENT SONG VIDEO
-// =====================================
-
-function watchCurrentVideo() {
-    if (currentIndex === -1 || !songs[currentIndex]) {
-        alert("Select a song first.");
-        return;
-    }
-
-    const song = songs[currentIndex];
-
-    const found = playYouTubeVideo(
-        song.trackName || song.title,
-        song.artistName || "SoundFreely"
-    );
-
-    if (!found) {
-        alert("Music video not available yet for this song.");
-    }
-}
-
-// =====================================
-// PLAY SONG
+// PLAY MUSIC
 // =====================================
 
 function playSong(index) {
@@ -97,7 +67,7 @@ function playSong(index) {
     const audioUrl = song.streamUrl || song.previewUrl;
 
     if (!audioUrl) {
-        alert("Audio is unavailable for this song.");
+        alert("Audio preview is unavailable for this song.");
         return;
     }
 
@@ -112,70 +82,55 @@ function playSong(index) {
     player.src = audioUrl;
     player.load();
 
-    player.play()
-        .then(updatePlayButton)
-        .catch(error => {
-            console.error("Playback error:", error);
-            alert("Could not play this song. Please try again.");
-        });
+    player.play().catch(error => {
+        console.error("Playback error:", error);
+        alert("Could not play this audio. Try another track.");
+    });
 }
 
-// =====================================
-// PLAY / PAUSE
-// =====================================
-
 function togglePlay() {
+    if (!player.src) {
+        alert("Select a song first.");
+        return;
+    }
+
     if (player.paused) {
-        player.play().catch(error => console.error(error));
+        player.play().catch(console.error);
     } else {
         player.pause();
     }
 }
 
 function updatePlayButton() {
-    const icon = player.paused ? "▶" : "❚❚";
+    const symbol = player.paused ? "▶" : "❚❚";
 
-    [
-        document.getElementById("playButton"),
-        document.getElementById("popupPlayButton")
-    ].forEach(button => {
-        if (button) button.textContent = icon;
+    ["playButton", "popupPlayButton"].forEach(id => {
+        const button = document.getElementById(id);
+        if (button) button.textContent = symbol;
     });
 }
-
-// =====================================
-// NEXT SONG
-// =====================================
 
 function nextSong() {
     if (!songs.length) return;
 
-    let nextIndex;
+    let next;
 
     if (shuffleEnabled && songs.length > 1) {
         do {
-            nextIndex = Math.floor(Math.random() * songs.length);
-        } while (nextIndex === currentIndex);
+            next = Math.floor(Math.random() * songs.length);
+        } while (next === currentIndex);
     } else {
-        nextIndex = (currentIndex + 1) % songs.length;
+        next = (currentIndex + 1) % songs.length;
     }
 
-    playSong(nextIndex);
+    playSong(next);
 }
-
-// =====================================
-// PREVIOUS SONG
-// =====================================
 
 function previousSong() {
     if (!songs.length) return;
 
     playSong((currentIndex - 1 + songs.length) % songs.length);
 }
-
-// =====================================
-// SHUFFLE
-// =====================================
 
 function toggleShuffle() {
     shuffleEnabled = !shuffleEnabled;
@@ -187,37 +142,23 @@ function toggleShuffle() {
     }
 }
 
-// =====================================
-// CLOSE PLAYER
-// =====================================
-
 function closePlayer() {
     player.pause();
+
     document.getElementById("musicPopup")
         ?.classList.remove("active");
 }
 
-// =====================================
-// SEEK SONG
-// =====================================
-
 function seekSong(value) {
     if (player.duration) {
-        player.currentTime = (value / 100) * player.duration;
+        player.currentTime =
+            (Number(value) / 100) * player.duration;
     }
 }
-
-// =====================================
-// VOLUME
-// =====================================
 
 function changeVolume(value) {
     player.volume = Number(value);
 }
-
-// =====================================
-// PLAYER EVENTS
-// =====================================
 
 player.addEventListener("timeupdate", () => {
     if (!player.duration) return;
@@ -225,11 +166,10 @@ player.addEventListener("timeupdate", () => {
     const percentage =
         (player.currentTime / player.duration) * 100;
 
-    const progress = document.getElementById("progress");
-    const popupProgress = document.getElementById("popupProgress");
-
-    if (progress) progress.value = percentage;
-    if (popupProgress) popupProgress.value = percentage;
+    ["progress", "popupProgress"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = percentage;
+    });
 });
 
 player.addEventListener("play", updatePlayButton);
@@ -237,122 +177,88 @@ player.addEventListener("pause", updatePlayButton);
 player.addEventListener("ended", nextSong);
 
 // =====================================
-// SEARCH MUSIC
+// MAIN SEARCH: SONGS AND ARTISTS
 // =====================================
 
-async function searchMusic() {
-    const searchInput = document.getElementById("searchInput");
-    const resultsContainer = document.getElementById("searchResults");
+async function searchMusic(searchTerm = "") {
+    const input = document.getElementById("searchInput");
+    const results = document.getElementById("searchResults");
 
-    if (!searchInput || !resultsContainer) return;
+    if (!input || !results) return;
 
-    const query = searchInput.value.trim();
+    const query = (searchTerm || input.value).trim();
 
     if (!query) {
-        alert("Please enter a song or artist name.");
+        alert("Enter a song or artist name.");
         return;
     }
 
-    resultsContainer.textContent = "Searching...";
+    input.value = query;
+    results.innerHTML = "<p>Searching Vanta Music...</p>";
 
     try {
-        // SPECIAL SHENK ME RESULT
+        const requests = await Promise.allSettled([
+            fetch(`/api/search?q=${encodeURIComponent(query)}`)
+                .then(async response => {
+                    if (!response.ok) throw new Error("Music search failed");
+                    return response.json();
+                }),
 
-        if (query.toLowerCase().includes("shenk me")) {
-            songs = [{
-                trackName: "Shenk Me",
-                artistName: "DJ 808 & Mavo",
-                artworkUrl100: "https://placehold.co/300",
-                previewUrl: "",
-                musicSource: "YouTube"
-            }];
-
-            currentIndex = -1;
-            resultsContainer.replaceChildren();
-
-            const card = document.createElement("div");
-            card.className = "music-card";
-
-            const image = document.createElement("img");
-            image.src = songs[0].artworkUrl100;
-            image.alt = "Shenk Me artwork";
-
-            const title = document.createElement("h3");
-            title.textContent = "Shenk Me";
-
-            const artist = document.createElement("p");
-            artist.textContent = "DJ 808 & Mavo";
-
-            const button = document.createElement("button");
-            button.textContent = "▶ Watch Music Video";
-
-            button.addEventListener("click", () => {
-                playYouTubeVideo("Shenk Me", "DJ 808 & Mavo");
-            });
-
-            card.append(image, title, artist, button);
-            resultsContainer.appendChild(card);
-
-            return;
-        }
-
-        // SEARCH BOTH MUSIC SOURCES
-
-        const [appleResult, independentResult] =
-            await Promise.allSettled([
-
-                fetch(`/api/search?q=${encodeURIComponent(query)}`)
-                    .then(response => {
-                        if (!response.ok) throw new Error("Apple search failed");
-                        return response.json();
-                    }),
-
-                fetch(`/api/independent?q=${encodeURIComponent(query)}`)
-                    .then(response => {
-                        if (!response.ok) throw new Error("SoundFreely search failed");
-                        return response.json();
-                    })
-            ]);
+            fetch(`/api/independent?q=${encodeURIComponent(query)}`)
+                .then(async response => {
+                    if (!response.ok) throw new Error("Independent search failed");
+                    return response.json();
+                })
+        ]);
 
         const appleData =
-            appleResult.status === "fulfilled"
-                ? appleResult.value
-                : { songs: [], artists: [] };
+            requests[0].status === "fulfilled"
+                ? requests[0].value
+                : {};
 
         const independentData =
-            independentResult.status === "fulfilled"
-                ? independentResult.value
-                : { songs: [] };
+            requests[1].status === "fulfilled"
+                ? requests[1].value
+                : {};
 
-        const appleSongs = (appleData.songs || []).map(song => ({
-            ...song,
-            musicSource: "Apple Music"
-        }));
+        const appleSongs = Array.isArray(appleData.songs)
+            ? appleData.songs
+            : [];
 
-        const independentSongs = (independentData.songs || []).map(song => ({
-            ...song,
-            musicSource: "Vanta Independent"
-        }));
+        const independentSongs = Array.isArray(independentData.songs)
+            ? independentData.songs
+            : Array.isArray(independentData.data?.data)
+                ? independentData.data.data
+                : Array.isArray(independentData.data)
+                    ? independentData.data
+                    : [];
 
-        songs = [...appleSongs, ...independentSongs];
+        songs = [
+            ...appleSongs.map(song => ({
+                ...song,
+                musicSource: "Apple Music"
+            })),
+            ...independentSongs.map(song => ({
+                ...song,
+                musicSource: "Vanta Independent"
+            }))
+        ];
 
-        const artists = appleData.artists || [];
+        const artists = Array.isArray(appleData.artists)
+            ? appleData.artists
+            : [];
 
-        resultsContainer.replaceChildren();
+        results.replaceChildren();
 
         if (!songs.length && !artists.length) {
-            resultsContainer.textContent =
-                "No matching music found. Try another search.";
+            results.textContent = "No matches found. Try another search.";
             return;
         }
-
-        // ARTISTS
 
         if (artists.length) {
             const heading = document.createElement("h2");
             heading.textContent = "Artists";
-
-            resultsContainer.appendChild(heading);
+            results.appendChild(heading);
 
             const grid = document.createElement("div");
             grid.className = "music-grid";
@@ -361,31 +267,27 @@ async function searchMusic() {
                 const card = document.createElement("div");
                 card.className = "music-card";
 
-                const title = document.createElement("h3");
-                title.textContent = artist.artistName;
+                const name = document.createElement("h3");
+                name.textContent = artist.artistName || "Unknown Artist";
 
                 const button = document.createElement("button");
                 button.textContent = "Explore Artist";
 
                 button.addEventListener("click", () => {
-                    window.location.href =
-                        `favourites.html?artist=${encodeURIComponent(artist.artistName)}`;
+                    searchMusic(artist.artistName);
                 });
 
-                card.append(title, button);
+                card.append(name, button);
                 grid.appendChild(card);
             });
 
-            resultsContainer.appendChild(grid);
+            results.appendChild(grid);
         }
-
-        // SONGS
 
         if (songs.length) {
             const heading = document.createElement("h2");
             heading.textContent = "Songs";
-
-            resultsContainer.appendChild(heading);
+            results.appendChild(heading);
 
             const grid = document.createElement("div");
             grid.className = "music-grid";
@@ -395,55 +297,230 @@ async function searchMusic() {
                 card.className = "music-card";
 
                 const image = document.createElement("img");
-              image.src = (song.artworkUrl100 || song.artworkUrl || song.image || "https://placehold.co/300")
-    .replace("100x100bb", "600x600bb");
+                image.src = (
+                    song.artworkUrl100 ||
+                    song.artworkUrl ||
+                    song.image ||
+                    "https://placehold.co/300"
+                ).replace("100x100bb", "600x600bb");
 
-image.loading = "lazy";
-
-image.onerror = function () {
-    this.onerror = null;
-    this.src = "https://placehold.co/300";
-};
-                image.alt = song.trackName || song.title || "Album artwork";
+                image.alt = song.trackName || song.title || "Song artwork";
+                image.loading = "lazy";
 
                 const title = document.createElement("h3");
                 title.textContent = song.trackName || song.title || "Unknown Song";
 
                 const artist = document.createElement("p");
-                artist.textContent = song.artistName || "SoundFreely";
+                artist.textContent = song.artistName || "Unknown Artist";
 
                 const source = document.createElement("p");
                 source.textContent = song.musicSource;
 
                 const button = document.createElement("button");
-                button.textContent = "▶ Play / Watch";
+                button.textContent = "▶ Play";
 
-                button.addEventListener("click", () => {
-                    const found = playYouTubeVideo(
-                        song.trackName || song.title,
-                        song.artistName || "SoundFreely"
-                    );
-
-                    if (!found) playSong(index);
-                });
+                button.addEventListener("click", () => playSong(index));
 
                 card.append(image, title, artist, source, button);
                 grid.appendChild(card);
             });
 
-            resultsContainer.appendChild(grid);
+            results.appendChild(grid);
         }
 
     } catch (error) {
         console.error("Search error:", error);
-
-        resultsContainer.textContent =
-            "Something went wrong. Please try again.";
+        results.textContent = "Something went wrong. Please try again.";
     }
 }
 
 // =====================================
-// PLAY SONG FROM ALBUM LINK
+// VIDEO
+// =====================================
+
+function watchCurrentVideo() {
+    alert("Music video playback is not connected yet.");
+}
+
+// =====================================
+// ALBUM SEARCH
+// =====================================
+
+async function searchAlbums() {
+    const input = document.getElementById("albumSearchInput");
+    const results = document.getElementById("albumResults");
+    const tracks = document.getElementById("albumTracks");
+
+    if (!input || !results || !tracks) return;
+
+    const query = input.value.trim();
+
+    if (!query) {
+        results.textContent = "Enter an album or artist name.";
+        return;
+    }
+
+    results.textContent = "Searching albums...";
+    tracks.replaceChildren();
+
+    try {
+        const response = await fetch(
+            `/api/albums?q=${encodeURIComponent(query)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Album search failed.");
+        }
+
+        const albums = data.albums || [];
+
+        if (!albums.length) {
+            results.textContent = "No albums found.";
+            return;
+        }
+
+        results.replaceChildren();
+
+        albums.forEach(album => {
+            const card = document.createElement("div");
+            card.className = "music-card";
+
+            const image = document.createElement("img");
+            image.src = album.artworkUrl100 || "";
+            image.alt = "Album cover";
+            image.loading = "lazy";
+
+            const title = document.createElement("h3");
+            title.textContent = album.collectionName || "Unknown Album";
+
+            const artist = document.createElement("p");
+            artist.textContent = album.artistName || "Unknown Artist";
+
+            const button = document.createElement("button");
+            button.textContent = "Explore Album";
+            button.type = "button";
+
+            button.addEventListener("click", () => {
+                loadAlbum(album.collectionId);
+            });
+
+            card.append(image, title, artist, button);
+            results.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error("Album search error:", error);
+        results.textContent = "Could not load albums.";
+    }
+}
+
+// =====================================
+// LOAD ALBUM TRACKS
+// =====================================
+
+async function loadAlbum(albumId) {
+    const container = document.getElementById("albumTracks");
+
+    if (!container) return;
+
+    container.textContent = "Loading album tracks...";
+
+    try {
+        const response = await fetch(
+            `/api/album/${encodeURIComponent(albumId)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Could not load album.");
+        }
+
+        const tracks = Array.isArray(data.tracks)
+            ? data.tracks
+            : [];
+
+        window.vantaAlbumTracks = tracks;
+
+        container.replaceChildren();
+
+        if (!tracks.length) {
+            container.textContent = "No tracks found.";
+            return;
+        }
+
+        const heading = document.createElement("h2");
+        heading.textContent =
+            `${data.album?.collectionName || "Album"} — Tracks`;
+
+        container.appendChild(heading);
+
+        const grid = document.createElement("div");
+        grid.className = "music-grid";
+
+        tracks.forEach(track => {
+            const card = document.createElement("div");
+            card.className = "music-card";
+
+            const title = document.createElement("h3");
+            title.textContent = track.trackName || "Unknown Track";
+
+            const artist = document.createElement("p");
+            artist.textContent = track.artistName || "Unknown Artist";
+
+            const button = document.createElement("button");
+            button.type = "button";
+
+            if (track.previewUrl) {
+                button.textContent = "▶ Play Preview";
+
+                button.addEventListener("click", () => {
+                    playAlbumTrack(track.trackId);
+                });
+            } else {
+                button.textContent = "Preview unavailable";
+                button.disabled = true;
+            }
+
+            card.append(title, artist, button);
+            grid.appendChild(card);
+        });
+
+        container.appendChild(grid);
+
+        container.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    } catch (error) {
+        console.error("Album loading error:", error);
+        container.textContent = "Could not load album tracks.";
+    }
+}
+
+// =====================================
+// PLAY ALBUM TRACK
+// =====================================
+
+function playAlbumTrack(trackId) {
+    const track = window.vantaAlbumTracks.find(
+        song => String(song.trackId) === String(trackId)
+    );
+
+    if (!track) {
+        alert("Track not found.");
+        return;
+    }
+
+    songs = [track];
+    playSong(0);
+}
+
+// =====================================
+// PLAY SONG FROM LINK
 // =====================================
 
 async function playSongFromLink() {
@@ -465,39 +542,24 @@ async function playSongFromLink() {
         playSong(0);
 
     } catch (error) {
-        console.error("Album track error:", error);
+        console.error(error);
         alert("Could not load this song.");
     }
 }
 
-playSongFromLink();
-
 // =====================================
-// VANTA MUSIC EMAIL SIGN IN
+// VANTA EMAIL SIGN IN
 // =====================================
 
 let vantaUserEmail = "";
 
 function openVantaAuth() {
-    const popup = document.getElementById("vantaAuth");
-
-    if (!popup) return;
-
-    popup.classList.add("active");
-
-    // Restart particle animation
-    const particles = document.getElementById("nanoParticles");
-
-    if (particles) {
-        particles.style.animation = "none";
-        void particles.offsetWidth;
-        particles.style.animation = "";
-    }
+    document.getElementById("vantaAuth")
+        ?.classList.add("active");
 }
 
 function closeVantaAuth() {
     const popup = document.getElementById("vantaAuth");
-
     if (!popup) return;
 
     popup.classList.remove("active");
@@ -511,17 +573,10 @@ function closeVantaAuth() {
     document.querySelectorAll(".code-boxes input").forEach(input => {
         input.value = "";
     });
-
-    const button = document.querySelector("#emailStep button");
-
-    if (button) {
-        button.disabled = false;
-        button.textContent = "Continue";
-    }
 }
 
 // =====================================
-// SEND VERIFICATION CODE
+// SEND EMAIL CODE
 // =====================================
 
 async function sendVantaCode() {
@@ -529,12 +584,9 @@ async function sendVantaCode() {
     const status = document.getElementById("authStatus");
     const button = document.querySelector("#emailStep button");
 
-    const email = emailInput.value.trim();
+    if (!emailInput || !status || !button) return;
 
-    if (!email) {
-        status.textContent = "Please enter your email.";
-        return;
-    }
+    const email = emailInput.value.trim();
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         status.textContent = "Enter a valid email address.";
@@ -548,16 +600,14 @@ async function sendVantaCode() {
     try {
         const response = await fetch("/api/auth/send-code", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email })
         });
 
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.error || "Could not send your code.");
+            throw new Error(data.error || "Could not send code.");
         }
 
         vantaUserEmail = email;
@@ -567,9 +617,7 @@ async function sendVantaCode() {
 
         status.textContent = "Code sent! Check your email.";
 
-        const firstBox = document.querySelector(".code-boxes input");
-
-        if (firstBox) firstBox.focus();
+        document.querySelector(".code-boxes input")?.focus();
 
     } catch (error) {
         status.textContent = error.message;
@@ -580,54 +628,54 @@ async function sendVantaCode() {
 }
 
 // =====================================
-// SIX DIGIT CODE BOXES
+// EMAIL CODE INPUTS
 // =====================================
 
-const codeInputs = document.querySelectorAll(".code-boxes input");
+function setupCodeInputs() {
+    const codeInputs = document.querySelectorAll(".code-boxes input");
 
-codeInputs.forEach((input, index) => {
+    codeInputs.forEach((input, index) => {
+        input.addEventListener("input", () => {
+            input.value = input.value.replace(/\D/g, "").slice(0, 1);
 
-    input.addEventListener("input", () => {
-        input.value = input.value.replace(/\D/g, "").slice(0, 1);
-
-        if (input.value && index < codeInputs.length - 1) {
-            codeInputs[index + 1].focus();
-        }
-    });
-
-    input.addEventListener("keydown", event => {
-        if (
-            event.key === "Backspace" &&
-            !input.value &&
-            index > 0
-        ) {
-            codeInputs[index - 1].focus();
-        }
-    });
-
-    input.addEventListener("paste", event => {
-        event.preventDefault();
-
-        const pasted = event.clipboardData
-            .getData("text")
-            .replace(/\D/g, "")
-            .slice(0, 6);
-
-        codeInputs.forEach((box, i) => {
-            box.value = pasted[i] || "";
+            if (input.value && index < codeInputs.length - 1) {
+                codeInputs[index + 1].focus();
+            }
         });
 
-        codeInputs[Math.min(pasted.length, 5)].focus();
+        input.addEventListener("keydown", event => {
+            if (event.key === "Backspace" && !input.value && index > 0) {
+                codeInputs[index - 1].focus();
+            }
+        });
+
+        input.addEventListener("paste", event => {
+            event.preventDefault();
+
+            const pasted = event.clipboardData
+                .getData("text")
+                .replace(/\D/g, "")
+                .slice(0, 6);
+
+            codeInputs.forEach((box, i) => {
+                box.value = pasted[i] || "";
+            });
+
+            codeInputs[Math.min(pasted.length, 5)]?.focus();
+        });
     });
-});
+}
 
 // =====================================
-// VERIFY EMAIL CODE
+// VERIFY EMAIL
 // =====================================
 
 async function verifyVantaCode() {
     const status = document.getElementById("authStatus");
     const button = document.querySelector("#codeStep button");
+    const codeInputs = document.querySelectorAll(".code-boxes input");
+
+    if (!status || !button) return;
 
     const code = Array.from(codeInputs)
         .map(input => input.value)
@@ -641,14 +689,10 @@ async function verifyVantaCode() {
     button.disabled = true;
     button.textContent = "Verifying...";
 
-    status.textContent = "Checking your code...";
-
     try {
         const response = await fetch("/api/auth/verify-code", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 email: vantaUserEmail,
                 code
@@ -673,3 +717,12 @@ async function verifyVantaCode() {
         button.textContent = "Verify Email";
     }
 }
+
+// =====================================
+// STARTUP
+// =====================================
+
+document.addEventListener("DOMContentLoaded", () => {
+    setupCodeInputs();
+    playSongFromLink();
+});

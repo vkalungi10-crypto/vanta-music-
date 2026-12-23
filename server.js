@@ -20,7 +20,7 @@ const verifiedEmails = new Set();
 const lastSent = new Map();
 
 // =====================================
-// APPLE MUSIC SEARCH
+// APPLE MUSIC SEARCH - SONGS + ARTISTS
 // =====================================
 
 app.get("/api/search", async (req, res) => {
@@ -29,7 +29,9 @@ app.get("/api/search", async (req, res) => {
 
         if (!query) {
             return res.status(400).json({
-                error: "Please enter a search term."
+                error: "Please enter a search term.",
+                songs: [],
+                artists: []
             });
         }
 
@@ -49,11 +51,13 @@ app.get("/api/search", async (req, res) => {
         ]);
 
         if (!songResponse.ok || !artistResponse.ok) {
-            throw new Error("Apple Music search failed.");
+            throw new Error("Apple search failed.");
         }
 
-        const songData = await songResponse.json();
-        const artistData = await artistResponse.json();
+        const [songData, artistData] = await Promise.all([
+            songResponse.json(),
+            artistResponse.json()
+        ]);
 
         res.json({
             songs: songData.results || [],
@@ -61,12 +65,153 @@ app.get("/api/search", async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Apple Music error:", error.message);
+        console.error("Song search error:", error);
 
         res.status(500).json({
-            error: "Apple Music search is temporarily unavailable.",
+            error: "Song search is unavailable.",
             songs: [],
             artists: []
+        });
+    }
+});
+
+// =====================================
+// ALBUM SEARCH
+// =====================================
+
+app.get("/api/albums", async (req, res) => {
+    try {
+        const query = String(req.query.q || "").trim();
+
+        if (!query) {
+            return res.status(400).json({
+                error: "Enter an album or artist name.",
+                albums: []
+            });
+        }
+
+        const url = new URL("https://itunes.apple.com/search");
+        url.searchParams.set("term", query);
+        url.searchParams.set("entity", "album");
+        url.searchParams.set("limit", "30");
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Album search failed.");
+        }
+
+        const data = await response.json();
+
+        res.json({
+            albums: data.results || []
+        });
+
+    } catch (error) {
+        console.error("Album search error:", error);
+
+        res.status(500).json({
+            error: "Album search is unavailable.",
+            albums: []
+        });
+    }
+});
+
+// =====================================
+// GET TRACKS FROM AN ALBUM
+// =====================================
+
+app.get("/api/album/:id", async (req, res) => {
+    try {
+        const albumId = String(req.params.id);
+
+        if (!/^\d+$/.test(albumId)) {
+            return res.status(400).json({
+                error: "Invalid album ID.",
+                tracks: []
+            });
+        }
+
+        const url = new URL("https://itunes.apple.com/lookup");
+        url.searchParams.set("id", albumId);
+        url.searchParams.set("entity", "song");
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Album tracks could not be loaded.");
+        }
+
+        const data = await response.json();
+
+        const results = data.results || [];
+        const album = results.find(item => item.wrapperType === "collection");
+        const tracks = results
+            .filter(item => item.wrapperType === "track")
+            .map(track => ({
+                ...track,
+                musicSource: "Apple Music"
+            }));
+
+        res.json({
+            album: album || null,
+            tracks
+        });
+
+    } catch (error) {
+        console.error("Album tracks error:", error);
+
+        res.status(500).json({
+            error: "Could not load album tracks.",
+            tracks: []
+        });
+    }
+});
+
+// =====================================
+// GET A SINGLE TRACK
+// =====================================
+
+app.get("/api/track", async (req, res) => {
+    try {
+        const trackId = String(req.query.id || "");
+
+        if (!/^\d+$/.test(trackId)) {
+            return res.status(400).json({
+                error: "Invalid track ID."
+            });
+        }
+
+        const url = new URL("https://itunes.apple.com/lookup");
+        url.searchParams.set("id", trackId);
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Track lookup failed.");
+        }
+
+        const data = await response.json();
+        const track = (data.results || []).find(
+            item => item.wrapperType === "track"
+        );
+
+        if (!track) {
+            return res.status(404).json({
+                error: "Track not found."
+            });
+        }
+
+        res.json({
+            ...track,
+            musicSource: "Apple Music"
+        });
+
+    } catch (error) {
+        console.error("Track lookup error:", error);
+
+        res.status(500).json({
+            error: "Could not load this track."
         });
     }
 });
@@ -77,16 +222,17 @@ app.get("/api/search", async (req, res) => {
 
 app.get("/api/independent", async (req, res) => {
     try {
-        const query = String(req.query.q || "lofi").trim();
+        const query = String(req.query.q || "").trim();
 
-        const apiUrl = new URL(
-            "https://soundfreely.com/api/v1/tracks"
-        );
+        if (!query) {
+            return res.json({ songs: [] });
+        }
 
-        apiUrl.searchParams.set("q", query);
-        apiUrl.searchParams.set("limit", "20");
+        const url = new URL("https://soundfreely.com/api/v1/tracks");
+        url.searchParams.set("q", query);
+        url.searchParams.set("limit", "20");
 
-        const response = await fetch(apiUrl);
+        const response = await fetch(url);
 
         if (!response.ok) {
             throw new Error("SoundFreely search failed.");
@@ -99,10 +245,10 @@ app.get("/api/independent", async (req, res) => {
         });
 
     } catch (error) {
-        console.error("SoundFreely error:", error.message);
+        console.error("SoundFreely error:", error);
 
         res.status(502).json({
-            error: "SoundFreely is temporarily unreachable.",
+            error: "SoundFreely is temporarily unavailable.",
             songs: []
         });
     }
@@ -261,7 +407,9 @@ app.listen(PORT, "0.0.0.0", () => {
     console.log(" VANTA MUSIC SERVER IS RUNNING");
     console.log("--------------------------------");
     console.log(`Server port: ${PORT}`);
-    console.log("Apple Music API: Ready");
-    console.log("SoundFreely API: Ready");
+    console.log("Song search: Ready");
+    console.log("Album search: Ready");
+    console.log("Album tracks: Ready");
+    console.log("SoundFreely: Ready");
     console.log("Email verification: Ready");
 });

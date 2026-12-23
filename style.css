@@ -313,7 +313,14 @@ button:hover::after {
     margin-bottom: 35px;
 }
 
-.search-box input {
+
+.album-search-box {
+    display: flex;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.album-search-box input {
     flex: 1;
     min-width: 0;
     padding: 16px;
@@ -322,25 +329,16 @@ button:hover::after {
     background: #151515;
     color: white;
     outline: none;
+    pointer-events: auto;
 }
 
-.search-box input:focus {
+.album-search-box input:focus {
     border-color: var(--orange);
     box-shadow: 0 0 15px rgba(184, 92, 50, 0.3);
 }
 
-.music-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 22px;
-}
-
-.music-grid > * {
-    background: var(--card);
-    border: 1px solid #292929;
-    border-radius: 16px;
-    padding: 15px;
-    transition: 0.3s;
+.album-search-box button {
+    cursor: pointer;
 }
 
 .music-grid > *:hover {
