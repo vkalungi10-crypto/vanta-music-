@@ -1,0 +1,343 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Vanta Music</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- SIGNATURE FONT -->
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <h1>VANTA<span>MUSIC</span></h1>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="#searchResults">Explore</a>
+            <a href="favourites.html">Favourites</a>
+            <a href="premium.html">Premium</a>
+        </nav>
+
+        <button class="login" type="button" onclick="openVantaAuth()">
+            Sign In
+        </button>
+    </header>
+
+    <!-- FLOATING PREMIUM BUTTON -->
+    <a href="premium.html" class="premium-glow-btn">
+        ✦ GO PREMIUM
+    </a>
+
+    <main>
+
+        <!-- HERO SECTION -->
+        <section class="hero">
+
+            <div class="hero-image-wrapper">
+                <img
+                    src="images/Listening%20girl.png"
+                    alt="Vanta Music Banner"
+                    class="hero-image"
+                >
+            </div>
+
+            <p class="tag">YOUR MUSIC. YOUR WORLD.</p>
+
+            <h2>
+                Feel The Music.<br>
+                Live The Moment.
+            </h2>
+
+            <p>
+                Discover music, explore artists
+                and enjoy your favourite sounds.
+            </p>
+
+            <button onclick="showMessage()">
+                Explore Music
+            </button>
+
+        </section>
+
+        <!-- MUSIC SEARCH -->
+        <section class="music-section">
+
+            <h2>Discover Music</h2>
+
+            <div class="search-box">
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search songs or artists..."
+                >
+
+                <button onclick="searchMusic()">Search</button>
+            </div>
+
+            <div id="searchResults" class="music-grid">
+                <p>Search for your favourite music.</p>
+            </div>
+
+        </section>
+
+        <!-- YOUTUBE MUSIC VIDEOS -->
+        <section class="youtube-section">
+
+            <h2>Vanta Video</h2>
+            <p>Watch your favourite music videos.</p>
+
+            <div class="video-container">
+                <iframe
+                    id="youtubePlayer"
+                    src="about:blank"
+                    title="Vanta Music Video Player"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen>
+                </iframe>
+            </div>
+
+        </section>
+
+        <!-- MUSIC PLAYER -->
+        <section class="player-section">
+
+            <h2>Now Playing</h2>
+
+            <div class="player-box">
+
+                <img
+                    id="playerCover"
+                    src="https://placehold.co/150"
+                    alt="Album cover"
+                >
+
+                <div class="player-info">
+
+                    <h3 id="playerTitle">Select a song</h3>
+                    <p id="playerArtist">Artist name</p>
+
+                    <button onclick="togglePlay()">
+                        Play / Pause
+                    </button>
+
+                    <input
+                        type="range"
+                        id="progress"
+                        min="0"
+                        max="100"
+                        value="0"
+                        oninput="seekSong(this.value)"
+                    >
+
+                </div>
+
+                <button id="watchVideoButton" onclick="watchCurrentVideo()">
+                    ▶ Watch Music Video
+                </button>
+
+                <div class="volume-control">
+                    <label>Volume</label>
+
+                    <input
+                        type="range"
+                        min="0"
+                        max="1"
+                        step="0.01"
+                        value="0.7"
+                        oninput="changeVolume(this.value)"
+                    >
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- FULL SCREEN MUSIC PLAYER -->
+        <div id="musicPopup" class="music-popup">
+
+            <button class="close-player" onclick="closePlayer()">
+                ✕
+            </button>
+
+            <div class="popup-content">
+
+                <img
+                    id="popupCover"
+                    src="https://placehold.co/300"
+                    alt="Album cover"
+                >
+
+                <h2 id="popupTitle">Select a song</h2>
+                <p id="popupArtist">Artist name</p>
+
+                <input
+                    type="range"
+                    id="popupProgress"
+                    min="0"
+                    max="100"
+                    value="0"
+                    oninput="seekSong(this.value)"
+                >
+
+                <div class="popup-controls">
+
+                    <button onclick="toggleShuffle()" id="shuffleButton">
+                        🔀
+                    </button>
+
+                    <button onclick="previousSong()">⏮</button>
+
+                    <button onclick="togglePlay()" id="popupPlayButton">
+                        ⏸
+                    </button>
+
+                    <button onclick="nextSong()">⏭</button>
+
+                </div>
+
+                <label>Volume</label>
+
+                <input
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value="0.7"
+                    oninput="changeVolume(this.value)"
+                >
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- VANTA MUSIC FOOTER -->
+    <footer class="vanta-footer">
+
+        <p class="copyright">
+            © 2026 Vanta Music. All rights reserved.
+        </p>
+
+        <!-- INSTAGRAM -->
+        <a
+            href="https://www.instagram.com/vee_drips/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="instagram-link"
+        >
+            ◎ @vee_drips
+        </a>
+
+        <!-- GOLDEN SIGNATURES -->
+        <div class="signature-area">
+
+            <p class="signature-label">Created by</p>
+
+            <div class="signature-name">
+                <span>K</span><span>a</span><span>l</span><span>u</span>
+                <span>n</span><span>g</span><span>i</span>
+                <span> </span>
+                <span>V</span><span>i</span><span>c</span>
+                <span>t</span><span>o</span><span>r</span>
+            </div>
+
+            <p class="signature-label inspired-label">
+                Inspired by
+            </p>
+
+            <div class="signature-name carino-name">
+                <span>C</span><span>a</span><span>r</span>
+                <span>i</span><span>n</span><span>o</span>
+            </div>
+
+        </div>
+
+    </footer>
+
+    <!-- VANTA SIGN IN POPUP -->
+    <div class="vanta-auth" id="vantaAuth">
+
+        <div class="nano-particles" id="nanoParticles"></div>
+
+        <div class="auth-card">
+
+            <button
+                type="button"
+                class="auth-close"
+                onclick="closeVantaAuth()">
+                ×
+            </button>
+
+            <h1>VANTA <span>MUSIC</span></h1>
+
+            <p id="authMessage">Your music. Your world.</p>
+
+            <!-- EMAIL STEP -->
+            <div id="emailStep">
+
+                <input
+                    type="email"
+                    id="authEmail"
+                    placeholder="Enter your email address"
+                    required
+                >
+
+                <button type="button" onclick="sendVantaCode()">
+                    Continue
+                </button>
+
+            </div>
+
+            <!-- VERIFICATION STEP -->
+            <div id="codeStep" style="display:none;">
+
+                <p>Enter your 6-digit verification code</p>
+
+                <div class="code-boxes">
+
+                    <input maxlength="1" inputmode="numeric">
+                    <input maxlength="1" inputmode="numeric">
+                    <input maxlength="1" inputmode="numeric">
+                    <input maxlength="1" inputmode="numeric">
+                    <input maxlength="1" inputmode="numeric">
+                    <input maxlength="1" inputmode="numeric">
+
+                </div>
+
+                <button type="button" onclick="verifyVantaCode()">
+                    Verify Email
+                </button>
+
+            </div>
+
+            <!-- SUCCESS STEP -->
+            <div id="successStep" style="display:none;">
+
+                <div class="success-tick">✓</div>
+
+                <h2>WELCOME TO VANTA</h2>
+
+                <p>Your email has been verified.</p>
+
+            </div>
+
+            <p id="authStatus"></p>
+
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+</html>

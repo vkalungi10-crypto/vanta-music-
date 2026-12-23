@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vanta Music - Favourites</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <h1>VANTA<span>MUSIC</span></h1>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="favourites.html">Favourites</a>
+        <a href="premium.html">Premium</a>
+    </nav>
+</header>
+
+<main class="favourites-page">
+
+    <section class="genre-section">
+        <h2>Explore Your Sound</h2>
+        <p>Discover music from every corner of the world.</p>
+
+        <div class="genre-grid">
+
+            <div class="genre-card afrobeats" onclick="openGenre('Afrobeats')">
+                <h3>Afrobeats</h3>
+            </div>
+
+            <div class="genre-card hiphop" onclick="openGenre('Hip-Hop')">
+                <h3>Hip-Hop</h3>
+            </div>
+
+            <div class="genre-card rnb" onclick="openGenre('R&B')">
+                <h3>R&B</h3>
+            </div>
+
+            <div class="genre-card pop" onclick="openGenre('Pop')">
+                <h3>Pop</h3>
+            </div>
+
+            <div class="genre-card gospel" onclick="openGenre('Gospel')">
+                <h3>Gospel</h3>
+            </div>
+
+            <div class="genre-card dancehall" onclick="openGenre('Dancehall')">
+                <h3>Dancehall</h3>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="artists-section">
+
+        <h2>Popular Artists</h2>
+        <p>Discover artists and their albums.</p>
+
+        <div class="artist-grid">
+
+            <div class="artist-card artist-link" data-artist="Drake">
+                <img src="https://placehold.co/250x250?text=Drake" alt="Drake">
+                <h3>Drake</h3>
+                <p>Hip-Hop / R&B</p>
+            </div>
+
+           <div class="artist-card artist-link" data-artist="Burna Boy">
+                <img src="https://placehold.co/250x250?text=Burna+Boy" alt="Burna Boy">
+                <h3>Burna Boy</h3>
+                <p>Afrobeats</p>
+            </div>
+
+           <div class="artist-card artist-link" data-artist="The Weeknd">
+                <img src="https://placehold.co/250x250?text=The+Weeknd" alt="The Weeknd">
+                <h3>The Weeknd</h3>
+                <p>R&B / Pop</p>
+            </div>
+
+            <div class="artist-card artist-link" data-artist="Wizkid">
+                <img src="https://placehold.co/250x250?text=Wizkid" alt="Wizkid">
+                <h3>Wizkid</h3>
+                <p>Afrobeats</p>
+            </div>
+
+        </div>
+
+    </section>
+    <section id="artistAlbums" class="genre-results">
+
+    <h2>Select an artist to explore their albums</h2>
+
+</section>
+
+    <section id="genreResults" class="genre-results">
+        <h2>Choose a genre to explore</h2>
+    </section>
+
+</main>
+
+<footer>
+    © 2026 Vanta Music. All rights reserved.
+</footer>
+
+<script src="favourites.js"></script>
+
+</body>
+</html>
