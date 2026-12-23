@@ -7,7 +7,7 @@ const crypto = require("crypto");
 const { Resend } = require("resend");
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -124,7 +124,6 @@ app.post("/api/auth/send-code", async (req, res) => {
             });
         }
 
-        // Wait 60 seconds before sending another code
         const previousSend = lastSent.get(email) || 0;
 
         if (Date.now() - previousSend < 60000) {
@@ -257,11 +256,11 @@ app.get("/", (req, res) => {
 // START SERVER
 // =====================================
 
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
     console.log("--------------------------------");
     console.log(" VANTA MUSIC SERVER IS RUNNING");
     console.log("--------------------------------");
-    console.log(`Website: http://localhost:${PORT}`);
+    console.log(`Server port: ${PORT}`);
     console.log("Apple Music API: Ready");
     console.log("SoundFreely API: Ready");
     console.log("Email verification: Ready");
