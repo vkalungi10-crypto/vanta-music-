@@ -1,0 +1,1424 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vanta Capsules</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .capsule-page {
+            min-height: 100vh;
+            padding: 45px 7%;
+            text-align: center;
+        }
+
+        .capsule-page h1 {
+            font-size: 42px;
+            color: #F0783C;
+        }
+
+        .capsule-intro {
+            color: #aaa;
+            margin-bottom: 35px;
+        }
+
+        .capsule-container {
+            width: 280px;
+            height: 390px;
+            margin: 35px auto;
+            position: relative;
+            border: 3px solid rgba(255,255,255,.65);
+            border-radius: 48% 48% 35% 35%;
+            background: linear-gradient(135deg,
+                rgba(255,255,255,.17),
+                rgba(255,255,255,.02),
+                rgba(184,92,50,.12));
+            box-shadow:
+                inset 8px 0 20px rgba(255,255,255,.12),
+                0 0 35px rgba(240,120,60,.13);
+            overflow: hidden;
+        }
+
+        .capsule-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 18%;
+            width: 12px;
+            height: 100%;
+            background: rgba(255,255,255,.15);
+            filter: blur(5px);
+            pointer-events: none;
+        }
+
+        .capsule-top {
+            width: 180px;
+            height: 22px;
+            margin: auto;
+            border-radius: 50%;
+            background: linear-gradient(#eee, #777);
+            box-shadow: 0 5px 15px #000;
+        }
+
+        .avatar-space {
+            position: absolute;
+            inset: 30px 15px 15px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            align-content: flex-end;
+            flex-wrap: wrap;
+            gap: 9px;
+            padding: 15px;
+            overflow: hidden;
+        }
+
+        .tiny-avatar {
+            width: 37px;
+            height: 37px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #B85C32;
+            border: 2px solid white;
+            font-size: 19px;
+            box-shadow: 0 0 12px rgba(240,120,60,.5);
+            animation: capsuleSlowDrop 2.8s cubic-bezier(.22,.75,.3,1) both;
+        }
+
+        @keyframes capsuleSlowDrop {
+            0% {
+                transform: translateY(-400px) scale(.45) rotate(-12deg);
+                opacity: 0;
+            }
+            65% {
+                transform: translateY(10px) scale(1.08) rotate(5deg);
+                opacity: 1;
+            }
+            82% {
+                transform: translateY(-5px) scale(.96) rotate(-2deg);
+            }
+            100% {
+                transform: translateY(0) scale(1) rotate(0);
+                opacity: 1;
+            }
+        }
+
+        .capsule-count {
+            color: #F0783C;
+            font-size: 17px;
+            margin: 20px;
+        }
+
+        .capsule-button {
+            background: #B85C32;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 14px 25px;
+            margin: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: .3s;
+        }
+
+        .capsule-button:hover {
+            background: #F0783C;
+            transform: translateY(-3px);
+        }
+
+        .capsule-button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .capsule-input {
+            display: block;
+            box-sizing: border-box;
+            width: min(100%, 350px);
+            margin: 12px auto;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid #444;
+            background: #151515;
+            color: white;
+            font: inherit;
+        }
+
+        .capsule-section {
+            max-width: 600px;
+            margin: 35px auto;
+            padding: 25px;
+            background: #151515;
+            border-radius: 18px;
+        }
+
+        .capsule-section h2 {
+            color: #F0783C;
+        }
+
+        .capsule-result {
+            display: none;
+            max-width: 500px;
+            margin: 25px auto;
+            padding: 20px;
+            background: #151515;
+            border: 1px solid #B85C32;
+            border-radius: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .capsule-result a {
+            color: #F0783C;
+        }
+
+        .capsule-status {
+            color: #F0783C;
+            min-height: 24px;
+            margin-top: 12px;
+        }
+
+        .capsule-person {
+            color: white;
+            display: inline-block;
+            margin: 5px;
+            padding: 8px 12px;
+            background: #222;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .capsule-message-card {
+            background: #222;
+            border-left: 3px solid #F0783C;
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 10px;
+            text-align: left;
+            color: white;
+            overflow-wrap: anywhere;
+        }
+
+        .capsule-message-card small {
+            color: #aaa;
+        }
+
+        .avatar-options {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 15px auto;
+        }
+
+        .avatar-choice {
+            background: #252525;
+            border: 1px solid #555;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .avatar-choice.selected {
+            border: 2px solid #F0783C;
+            background: #59301f;
+        }
+
+        .capsule-hidden {
+            display: none !important;
+        }
+
+        /* PRIVATE CHAT PEOPLE */
+
+        .chat-people {
+            display: grid;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .chat-person-button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 15px;
+            border: 1px solid #383838;
+            border-radius: 14px;
+            background: #202020;
+            color: white;
+            text-align: left;
+            cursor: pointer;
+            transition: .25s;
+        }
+
+        .chat-person-button:hover {
+            border-color: #F0783C;
+            background: #29201c;
+            transform: translateY(-2px);
+        }
+
+        .chat-person-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #59301f;
+            font-size: 23px;
+            flex-shrink: 0;
+        }
+
+        .chat-person-info strong {
+            display: block;
+            color: white;
+        }
+
+        .chat-person-info small {
+            color: #aaa;
+        }
+
+        /* PRIVATE CHAT WINDOW */
+
+        .private-chat {
+            margin-top: 25px;
+            padding: 18px;
+            background: #101010;
+            border: 1px solid #444;
+            border-radius: 16px;
+            text-align: left;
+        }
+
+        .private-chat-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #333;
+        }
+
+        .private-chat-header h3 {
+            color: #F0783C;
+            margin: 0;
+        }
+
+        .private-chat-header p {
+            color: #999;
+            margin: 4px 0 0;
+            font-size: 12px;
+        }
+
+        .private-chat-messages {
+            height: 300px;
+            overflow-y: auto;
+            padding: 15px 3px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .private-message {
+            max-width: 82%;
+            padding: 12px 15px;
+            border-radius: 15px;
+            background: #292929;
+            color: white;
+            overflow-wrap: anywhere;
+        }
+
+        .private-message.mine {
+            align-self: flex-end;
+            background: #783e27;
+            border-bottom-right-radius: 4px;
+        }
+
+        .private-message.theirs {
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .private-message small {
+            display: block;
+            color: #ddd;
+            opacity: .7;
+            font-size: 10px;
+            margin-top: 7px;
+        }
+
+        .private-chat-form {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .private-chat-form input {
+            flex: 1;
+            min-width: 0;
+            margin: 0;
+        }
+
+        .private-chat-form button {
+            margin: 0;
+            padding: 13px 18px;
+        }
+
+        .chat-empty {
+            text-align: center;
+            color: #888;
+            padding: 35px 10px;
+        }
+
+        @media(max-width: 500px) {
+            .capsule-page {
+                padding: 30px 5%;
+            }
+
+            .capsule-page h1 {
+                font-size: 34px;
+            }
+
+            .capsule-section {
+                padding: 18px;
+            }
+
+            .private-chat-form {
+                flex-direction: column;
+            }
+
+            .private-chat-form input,
+            .private-chat-form button {
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+            .tiny-avatar {
+                animation: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <h1>VANTA MUSIC</h1>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="favourites.html">Favourites</a>
+    </nav>
+</header>
+
+<main class="capsule-page">
+
+    <h1>Vanta Capsules 💌</h1>
+
+    <p class="capsule-intro">
+        A little space filled with your favourite people
+        and their messages.
+    </p>
+
+    <div class="capsule-top"></div>
+
+    <div class="capsule-container">
+        <div class="avatar-space" id="avatarSpace"></div>
+    </div>
+
+    <div class="capsule-count">
+        <span id="peopleCount">0</span> People in your capsule
+    </div>
+
+    <div id="peopleList"></div>
+
+    <!-- CREATE CAPSULE -->
+
+    <section class="capsule-section" id="createSection">
+        <h2>Create Your Capsule</h2>
+
+        <input type="text" id="capsuleName"
+            class="capsule-input" maxlength="60"
+            placeholder="Give your capsule a name">
+
+        <input type="text" id="ownerName"
+            class="capsule-input" maxlength="40"
+            placeholder="Your name">
+
+        <button class="capsule-button" id="createButton"
+            onclick="createCapsule()">
+            Create Capsule
+        </button>
+
+        <p class="capsule-status" id="createStatus"></p>
+    </section>
+
+    <!-- CREATED RESULT -->
+
+    <section class="capsule-result" id="createdResult">
+        <h2>Your Capsule Is Ready! 🎉</h2>
+        <p>Share this invitation link with your friends:</p>
+
+        <p>
+            <a href="#" id="inviteLink" target="_blank"></a>
+        </p>
+
+        <button class="capsule-button" onclick="copyInviteLink()">
+            Copy Invitation Link
+        </button>
+
+        <p style="color:#aaa;">
+            Your access is saved automatically in this browser.
+        </p>
+
+        <p class="capsule-status" id="createdStatus"></p>
+    </section>
+
+    <!-- JOIN CAPSULE -->
+
+    <section class="capsule-section capsule-hidden" id="joinSection">
+        <h2>Join This Capsule 💌</h2>
+
+        <p id="joinCapsuleName" style="color:#aaa;"></p>
+
+        <input type="text" id="joinName"
+            class="capsule-input" maxlength="40"
+            placeholder="Enter your name">
+
+        <p style="color:#aaa;">Choose your avatar</p>
+
+        <div class="avatar-options" id="avatarOptions"></div>
+
+        <textarea id="joinMessage" class="capsule-input"
+            maxlength="500" rows="4"
+            placeholder="Leave a message for the capsule owner..."></textarea>
+
+        <button class="capsule-button" id="joinButton"
+            onclick="joinCapsule()">
+            Drop Me Into The Capsule
+        </button>
+
+        <p class="capsule-status" id="joinStatus"></p>
+    </section>
+
+    <!-- OWNER CAPSULE MESSAGES -->
+
+    <section class="capsule-section" id="openSection">
+        <h2>Your Capsule 💌</h2>
+
+        <p style="color:#aaa;">
+            Your memories and messages are waiting for you.
+        </p>
+
+        <button class="capsule-button" id="openButton"
+            onclick="openCapsule()">
+            Open My Capsule
+        </button>
+
+        <p class="capsule-status" id="openStatus"></p>
+        <div id="messagesArea"></div>
+    </section>
+
+    <!-- PRIVATE CHAT SECTION -->
+
+    <section class="capsule-section" id="privateChatSection">
+        <h2>Private Conversations 🔒</h2>
+
+        <p style="color:#aaa;">
+            Choose someone in your capsule to start a private conversation.
+        </p>
+
+        <button class="capsule-button"
+            onclick="loadChatPeople()">
+            Refresh People
+        </button>
+
+        <p class="capsule-status" id="chatStatus"></p>
+
+        <div class="chat-people" id="chatPeople">
+            <div class="chat-empty">
+                Open your capsule to see who you can chat with.
+            </div>
+        </div>
+
+        <div id="privateChatWindow" class="private-chat capsule-hidden">
+
+            <div class="private-chat-header">
+                <div class="chat-person-avatar" id="chatAvatar">👤</div>
+
+                <div>
+                    <h3 id="chatPersonName">Private Chat</h3>
+                    <p>🔒 Only you and this person can access this conversation.</p>
+                </div>
+            </div>
+
+            <div class="private-chat-messages" id="privateChatMessages">
+                <div class="chat-empty">Your conversation will appear here.</div>
+            </div>
+
+            <form class="private-chat-form" id="privateChatForm">
+                <input type="text" id="privateChatInput"
+                    class="capsule-input" maxlength="1000"
+                    placeholder="Write a private message..."
+                    autocomplete="off" required>
+
+                <button class="capsule-button" id="sendChatButton"
+                    type="submit">
+                    Send
+                </button>
+            </form>
+
+            <p class="capsule-status" id="privateChatStatus"></p>
+
+            <button class="capsule-button"
+                onclick="closePrivateChat()">
+                Back to People
+            </button>
+        </div>
+    </section>
+
+    <p style="color:#888;font-size:13px;">
+        Your people. Your memories. Your capsule.
+    </p>
+
+</main>
+
+<script>
+    // =====================================
+    // VANTA CAPSULES - PAGE STATE
+    // =====================================
+
+    const avatars = [
+        "👤", "🧑", "👩", "👨",
+        "🧑🏻", "🧑🏼", "🧑🏽", "🧑🏾", "🧑🏿",
+        "👩🏻", "👩🏼", "👩🏽", "👩🏾", "👩🏿",
+        "👨🏻", "👨🏼", "👨🏽", "👨🏾", "👨🏿",
+        "😊", "⭐", "💜", "🧡"
+    ];
+
+    let selectedAvatar = "👤";
+    let currentCapsuleId = null;
+    let currentInviteToken = null;
+    let currentInviteUrl = "";
+
+    let currentPersonId = null;
+    let currentChatToken = null;
+    let selectedChatPersonId = null;
+
+    let chatRefreshTimer = null;
+
+    // =====================================
+    // STORAGE HELPERS
+    // =====================================
+
+    function saveMyAccess(capsuleId, personId, token) {
+        localStorage.setItem("vanta_person_" + capsuleId, personId);
+        localStorage.setItem("vanta_chat_token_" + capsuleId, token);
+
+        currentPersonId = personId;
+        currentChatToken = token;
+    }
+
+    function loadMyAccess(capsuleId) {
+        currentPersonId = localStorage.getItem(
+            "vanta_person_" + capsuleId
+        );
+
+        currentChatToken = localStorage.getItem(
+            "vanta_chat_token_" + capsuleId
+        );
+
+        return Boolean(currentPersonId && currentChatToken);
+    }
+
+    function getChatHeaders() {
+        return {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + currentChatToken
+        };
+    }
+
+    // =====================================
+    // GLASS LANDING SOUND
+    // =====================================
+
+    let capsuleAudioContext = null;
+    let capsuleAudioReady = false;
+
+    function unlockCapsuleAudio() {
+        const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+
+        if (!AudioContextClass) return;
+
+        try {
+            if (!capsuleAudioContext) {
+                capsuleAudioContext = new AudioContextClass();
+            }
+
+            if (capsuleAudioContext.state === "suspended") {
+                capsuleAudioContext.resume();
+            }
+
+            capsuleAudioReady = true;
+        } catch (error) {
+            console.log("Capsule audio is unavailable.");
+        }
+    }
+
+    function playGlassLandingSound() {
+        if (!capsuleAudioContext || !capsuleAudioReady) return;
+
+        try {
+            const context = capsuleAudioContext;
+            const now = context.currentTime;
+
+            const oscillator = context.createOscillator();
+            const gain = context.createGain();
+
+            oscillator.type = "sine";
+            oscillator.frequency.setValueAtTime(1250, now);
+            oscillator.frequency.exponentialRampToValueAtTime(
+                620, now + 0.22
+            );
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(
+                0.12, now + 0.015
+            );
+            gain.gain.exponentialRampToValueAtTime(
+                0.0001, now + 0.38
+            );
+
+            oscillator.connect(gain);
+            gain.connect(context.destination);
+
+            oscillator.start(now);
+            oscillator.stop(now + 0.4);
+
+        } catch (error) {
+            console.log("Could not play capsule landing sound.");
+        }
+    }
+
+    // =====================================
+    // SAFE MESSAGE DISPLAY
+    // =====================================
+
+    function createMessageCard(message) {
+        const card = document.createElement("div");
+        card.className = "capsule-message-card";
+
+        const sender = document.createElement("strong");
+        sender.textContent = message.name || "Someone";
+
+        const paragraph = document.createElement("p");
+        paragraph.textContent = message.message || "";
+
+        const date = document.createElement("small");
+        date.textContent = message.createdAt
+            ? new Date(message.createdAt).toLocaleString()
+            : "";
+
+        card.append(sender, paragraph, date);
+        return card;
+    }
+
+    // =====================================
+    // CAPSULE AVATAR DISPLAY
+    // =====================================
+
+    function displayPeople(people) {
+        const space = document.getElementById("avatarSpace");
+        const list = document.getElementById("peopleList");
+
+        space.innerHTML = "";
+        list.innerHTML = "";
+
+        document.getElementById("peopleCount").textContent =
+            people.length;
+
+        people.forEach((person, index) => {
+            const avatar = document.createElement("div");
+
+            avatar.className = "tiny-avatar";
+            avatar.textContent = person.avatar || "👤";
+            avatar.title = person.name || "Capsule member";
+            avatar.style.animationDelay = `${index * 0.16}s`;
+
+            avatar.addEventListener("animationend", () => {
+                playGlassLandingSound();
+            }, { once: true });
+
+            space.appendChild(avatar);
+
+            const label = document.createElement("span");
+            label.className = "capsule-person";
+            label.textContent =
+                `${person.avatar || "👤"} ${person.name || "Member"}`;
+
+            list.appendChild(label);
+        });
+    }
+
+    // =====================================
+    // CREATE CAPSULE
+    // =====================================
+
+    async function createCapsule() {
+        unlockCapsuleAudio();
+
+        const name = document.getElementById("capsuleName").value.trim();
+        const ownerName = document.getElementById("ownerName").value.trim();
+
+        const status = document.getElementById("createStatus");
+        const button = document.getElementById("createButton");
+
+        if (!name || !ownerName) {
+            status.textContent =
+                "Please enter your capsule name and your name.";
+            return;
+        }
+
+        button.disabled = true;
+        status.textContent = "Creating your capsule...";
+
+        try {
+            const response = await fetch("/api/capsules", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name, ownerName })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Could not create capsule.");
+            }
+
+            currentCapsuleId = data.capsule.id;
+            currentInviteUrl = data.inviteUrl;
+
+            const ownerId =
+                data.capsule.ownerPersonId ||
+                data.capsule.people?.[0]?.id;
+
+            if (!ownerId || !data.ownerToken) {
+                throw new Error(
+                    "Capsule created, but owner chat access was not returned by the server."
+                );
+            }
+
+            localStorage.setItem(
+                "vanta_owner_" + currentCapsuleId,
+                data.ownerToken
+            );
+
+            localStorage.setItem(
+                "vanta_last_capsule",
+                currentCapsuleId
+            );
+
+            saveMyAccess(
+                currentCapsuleId,
+                ownerId,
+                data.ownerToken
+            );
+
+            const result = document.getElementById("createdResult");
+            const link = document.getElementById("inviteLink");
+
+            link.href = currentInviteUrl;
+            link.textContent = currentInviteUrl;
+            result.style.display = "block";
+
+            status.textContent = "Capsule created successfully!";
+
+            displayPeople(data.capsule.people || []);
+
+            await loadChatPeople();
+
+            document.getElementById("openSection").scrollIntoView({
+                behavior: "smooth"
+            });
+
+            await openCapsule();
+
+        } catch (error) {
+            status.textContent = error.message;
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    // =====================================
+    // COPY INVITATION LINK
+    // =====================================
+
+    async function copyInviteLink() {
+        const status = document.getElementById("createdStatus");
+
+        try {
+            await navigator.clipboard.writeText(currentInviteUrl);
+            status.textContent = "Invitation link copied!";
+        } catch (error) {
+            status.textContent =
+                "Copy failed. Select and copy the link above.";
+        }
+    }
+
+    // =====================================
+    // LOAD CAPSULE DETAILS
+    // =====================================
+
+    async function loadCapsule(id) {
+        const response = await fetch(
+            `/api/capsules/${encodeURIComponent(id)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Capsule could not be found.");
+        }
+
+        displayPeople(data.capsule.people || []);
+        return data.capsule;
+    }
+
+    // =====================================
+    // AVATAR SELECTION
+    // =====================================
+
+    function buildAvatarOptions() {
+        const container = document.getElementById("avatarOptions");
+        container.innerHTML = "";
+
+        avatars.forEach(avatar => {
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "avatar-choice";
+            button.textContent = avatar;
+
+            if (avatar === selectedAvatar) {
+                button.classList.add("selected");
+            }
+
+            button.addEventListener("click", () => {
+                selectedAvatar = avatar;
+
+                container.querySelectorAll(".avatar-choice")
+                    .forEach(item => item.classList.remove("selected"));
+
+                button.classList.add("selected");
+            });
+
+            container.appendChild(button);
+        });
+    }
+
+    // =====================================
+    // JOIN CAPSULE
+    // =====================================
+
+    async function joinCapsule() {
+        unlockCapsuleAudio();
+
+        const name = document.getElementById("joinName").value.trim();
+        const message = document.getElementById("joinMessage").value.trim();
+
+        const status = document.getElementById("joinStatus");
+        const button = document.getElementById("joinButton");
+
+        if (!name || !message) {
+            status.textContent = "Please enter your name and a message.";
+            return;
+        }
+
+        if (!currentCapsuleId || !currentInviteToken) {
+            status.textContent = "This invitation is not valid.";
+            return;
+        }
+
+        button.disabled = true;
+        status.textContent = "Joining capsule...";
+
+        try {
+            const response = await fetch(
+                `/api/capsules/${encodeURIComponent(currentCapsuleId)}/join`,
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        inviteToken: currentInviteToken,
+                        name,
+                        message,
+                        avatar: selectedAvatar
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Could not join capsule.");
+            }
+
+            if (!data.person?.id || !data.personToken) {
+                throw new Error(
+                    "You joined, but the server did not return your private chat access token."
+                );
+            }
+
+            saveMyAccess(
+                currentCapsuleId,
+                data.person.id,
+                data.personToken
+            );
+
+            localStorage.setItem(
+                "vanta_last_capsule",
+                currentCapsuleId
+            );
+
+            status.textContent =
+                "You're inside! Your avatar has joined the capsule. 🎉";
+
+            document.getElementById("joinName").value = "";
+            document.getElementById("joinMessage").value = "";
+
+            await loadCapsule(currentCapsuleId);
+            await loadChatPeople();
+
+            document.getElementById("privateChatSection")
+                .scrollIntoView({ behavior: "smooth" });
+
+            button.textContent = "Joined Successfully";
+
+        } catch (error) {
+            status.textContent = error.message;
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    // =====================================
+    // OPEN OWNER CAPSULE MESSAGES
+    // =====================================
+
+    async function openCapsule() {
+        const status = document.getElementById("openStatus");
+        const area = document.getElementById("messagesArea");
+        const button = document.getElementById("openButton");
+
+        if (!currentCapsuleId) {
+            currentCapsuleId =
+                localStorage.getItem("vanta_last_capsule");
+        }
+
+        if (!currentCapsuleId) {
+            status.textContent = "Create a capsule first.";
+            return;
+        }
+
+        const key = localStorage.getItem(
+            "vanta_owner_" + currentCapsuleId
+        );
+
+        if (!key) {
+            status.textContent =
+                "This browser does not have owner access to this capsule.";
+            return;
+        }
+
+        button.disabled = true;
+        status.textContent = "Opening your capsule...";
+        area.innerHTML = "";
+
+        try {
+            const response = await fetch(
+                `/api/capsules/${encodeURIComponent(currentCapsuleId)}/messages`,
+                {
+                    headers: {
+                        "Authorization": "Bearer " + key
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Could not open capsule.");
+            }
+
+            status.textContent =
+                `${data.capsule.name} — ${data.messages.length} messages`;
+
+            if (!data.messages.length) {
+                area.textContent =
+                    "Your capsule is waiting for messages. 💌";
+                return;
+            }
+
+            data.messages.forEach(message => {
+                area.appendChild(createMessageCard(message));
+            });
+
+        } catch (error) {
+            status.textContent = error.message;
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    // =====================================
+    // LOAD PEOPLE FOR PRIVATE CHATS
+    // =====================================
+
+    async function loadChatPeople() {
+        const status = document.getElementById("chatStatus");
+        const container = document.getElementById("chatPeople");
+
+        if (!currentCapsuleId) {
+            currentCapsuleId =
+                localStorage.getItem("vanta_last_capsule");
+        }
+
+        if (!currentCapsuleId || !loadMyAccess(currentCapsuleId)) {
+            status.textContent =
+                "Join or create a capsule in this browser to access private chats.";
+
+            container.innerHTML =
+                '<div class="chat-empty">Your capsule members will appear here.</div>';
+
+            return;
+        }
+
+        status.textContent = "Loading capsule members...";
+        container.innerHTML = "";
+
+        try {
+            const response = await fetch(
+                `/api/capsules/${encodeURIComponent(currentCapsuleId)}/chat-people`,
+                {
+                    headers: getChatHeaders()
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Could not load capsule members.");
+            }
+
+            if (data.me?.id) {
+                currentPersonId = data.me.id;
+            }
+
+            const people = data.people || [];
+            const others = people.filter(
+                person => person.id !== currentPersonId
+            );
+
+            if (!others.length) {
+                container.innerHTML =
+                    '<div class="chat-empty">No other people have joined yet. Share your invitation link! 💌</div>';
+
+                status.textContent = "Waiting for more people.";
+                return;
+            }
+
+            others.forEach(person => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "chat-person-button";
+
+                const avatar = document.createElement("div");
+                avatar.className = "chat-person-avatar";
+                avatar.textContent = person.avatar || "👤";
+
+                const info = document.createElement("div");
+                info.className = "chat-person-info";
+
+                const name = document.createElement("strong");
+                name.textContent = person.name || "Capsule member";
+
+                const subtitle = document.createElement("small");
+                subtitle.textContent = "Tap to open private chat";
+
+                info.append(name, subtitle);
+                button.append(avatar, info);
+
+                button.addEventListener("click", () => {
+                    openPrivateChat(person);
+                });
+
+                container.appendChild(button);
+            });
+
+            status.textContent =
+                `${others.length} people available for private chats.`;
+
+        } catch (error) {
+            status.textContent = error.message;
+        }
+    }
+
+    // =====================================
+    // OPEN A PRIVATE CHAT
+    // =====================================
+
+    async function openPrivateChat(person) {
+        selectedChatPersonId = person.id;
+
+        document.getElementById("chatPersonName").textContent =
+            person.name || "Private conversation";
+
+        document.getElementById("chatAvatar").textContent =
+            person.avatar || "👤";
+
+        document.getElementById("privateChatWindow")
+            .classList.remove("capsule-hidden");
+
+        document.getElementById("privateChatStatus").textContent =
+            "Loading conversation...";
+
+        document.getElementById("privateChatMessages").innerHTML = "";
+
+        await loadPrivateMessages();
+
+        document.getElementById("privateChatWindow").scrollIntoView({
+            behavior: "smooth",
+            block: "nearest"
+        });
+
+        if (chatRefreshTimer) {
+            clearInterval(chatRefreshTimer);
+        }
+
+        chatRefreshTimer = setInterval(() => {
+            if (selectedChatPersonId) {
+                loadPrivateMessages(true);
+            }
+        }, 5000);
+    }
+
+    // =====================================
+    // LOAD PRIVATE CHAT MESSAGES
+    // =====================================
+
+    async function loadPrivateMessages(silent = false) {
+        if (!currentCapsuleId || !selectedChatPersonId ||
+            !loadMyAccess(currentCapsuleId)) {
+            return;
+        }
+
+        const area = document.getElementById("privateChatMessages");
+        const status = document.getElementById("privateChatStatus");
+
+        try {
+            const response = await fetch(
+                `/api/capsules/${encodeURIComponent(currentCapsuleId)}/chat/${encodeURIComponent(selectedChatPersonId)}`,
+                {
+                    headers: getChatHeaders()
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Could not load private messages.");
+            }
+
+            const messages = data.messages || [];
+            const previousScroll = area.scrollTop;
+            const wasNearBottom =
+                area.scrollHeight - area.scrollTop - area.clientHeight < 80;
+
+            area.innerHTML = "";
+
+            if (!messages.length) {
+                area.innerHTML =
+                    '<div class="chat-empty">No messages yet. Say hello! 👋</div>';
+            }
+
+            messages.forEach(message => {
+                const bubble = document.createElement("div");
+
+                bubble.className =
+                    "private-message " +
+                    (message.senderId === currentPersonId ? "mine" : "theirs");
+
+                const text = document.createElement("div");
+                text.textContent = message.message || "";
+
+                const date = document.createElement("small");
+                date.textContent = message.createdAt
+                    ? new Date(message.createdAt).toLocaleString()
+                    : "";
+
+                bubble.append(text, date);
+                area.appendChild(bubble);
+            });
+
+            if (wasNearBottom || !silent) {
+                area.scrollTop = area.scrollHeight;
+            } else {
+                area.scrollTop = previousScroll;
+            }
+
+            if (!silent) {
+                status.textContent = "Private conversation loaded.";
+            }
+
+        } catch (error) {
+            if (!silent) {
+                status.textContent = error.message;
+            }
+        }
+    }
+
+    // =====================================
+    // SEND PRIVATE MESSAGE
+    // =====================================
+
+    document.getElementById("privateChatForm")
+        .addEventListener("submit", async event => {
+            event.preventDefault();
+
+            const input = document.getElementById("privateChatInput");
+            const button = document.getElementById("sendChatButton");
+            const status = document.getElementById("privateChatStatus");
+
+            const message = input.value.trim();
+
+            if (!message || !selectedChatPersonId) return;
+
+            button.disabled = true;
+            status.textContent = "Sending...";
+
+            try {
+                const response = await fetch(
+                    `/api/capsules/${encodeURIComponent(currentCapsuleId)}/chat/${encodeURIComponent(selectedChatPersonId)}`,
+                    {
+                        method: "POST",
+                        headers: getChatHeaders(),
+                        body: JSON.stringify({ message })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Message could not be sent.");
+                }
+
+                input.value = "";
+                await loadPrivateMessages();
+                status.textContent = "Message sent.";
+
+            } catch (error) {
+                status.textContent = error.message;
+            } finally {
+                button.disabled = false;
+                input.focus();
+            }
+        });
+
+    // =====================================
+    // CLOSE PRIVATE CHAT
+    // =====================================
+
+    function closePrivateChat() {
+        selectedChatPersonId = null;
+
+        document.getElementById("privateChatWindow")
+            .classList.add("capsule-hidden");
+
+        if (chatRefreshTimer) {
+            clearInterval(chatRefreshTimer);
+            chatRefreshTimer = null;
+        }
+    }
+
+    // =====================================
+    // INITIALISE PAGE
+    // =====================================
+
+    async function initialiseCapsules() {
+        buildAvatarOptions();
+
+        const params = new URLSearchParams(window.location.search);
+
+        const joinId = params.get("join");
+        const inviteToken = params.get("invite");
+
+        if (joinId && inviteToken) {
+            currentCapsuleId = joinId;
+            currentInviteToken = inviteToken;
+
+            try {
+                const capsule = await loadCapsule(joinId);
+
+                document.getElementById("joinSection")
+                    .classList.remove("capsule-hidden");
+
+                document.getElementById("joinCapsuleName")
+                    .textContent = `You're joining: ${capsule.name}`;
+
+                document.getElementById("createSection")
+                    .classList.add("capsule-hidden");
+
+                document.getElementById("openSection")
+                    .classList.add("capsule-hidden");
+
+                document.getElementById("privateChatSection")
+                    .classList.add("capsule-hidden");
+
+            } catch (error) {
+                document.getElementById("joinStatus").textContent =
+                    error.message;
+
+                document.getElementById("joinSection")
+                    .classList.remove("capsule-hidden");
+            }
+
+        } else {
+            const lastId = localStorage.getItem("vanta_last_capsule");
+
+            if (lastId) {
+                try {
+                    currentCapsuleId = lastId;
+
+                    await loadCapsule(lastId);
+
+                    if (loadMyAccess(lastId)) {
+                        await loadChatPeople();
+                    }
+
+                    const savedOwnerKey = localStorage.getItem(
+                        "vanta_owner_" + lastId
+                    );
+
+                    if (savedOwnerKey) {
+                        await openCapsule();
+                    }
+
+                } catch (error) {
+                    console.log("No previous capsule loaded.", error);
+                }
+            }
+        }
+    }
+
+    initialiseCapsules();
+</script>
+
+</body>
+</html>

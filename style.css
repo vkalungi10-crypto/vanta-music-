@@ -1,3 +1,4 @@
+
 * {
     margin: 0;
     padding: 0;
@@ -156,7 +157,6 @@ button:hover::after {
 
 /* =================================
    HERO
-   IMAGE FILLS UPPER AREA
 ================================= */
 
 .hero {
@@ -172,8 +172,6 @@ button:hover::after {
     isolation: isolate;
 }
 
-/* IMAGE BACKGROUND */
-
 .hero-image-wrapper {
     position: absolute;
     top: 0;
@@ -184,30 +182,16 @@ button:hover::after {
     z-index: -2;
 }
 
-/* IMAGE */
-
 .hero-image {
     width: 100%;
     height: 100%;
-
-    /*
-       Keeps the image filling the upper hero area.
-       The image is positioned toward the top
-       so the hair and face stay visible.
-    */
     object-fit: cover;
     object-position: center top;
-
     display: block;
-
     opacity: 0.72;
-
     filter: blur(0.4px);
-
     transform: scale(1.02);
 }
-
-/* DARK FADE OVER IMAGE */
 
 .hero-image-wrapper::after {
     content: "";
@@ -234,8 +218,6 @@ button:hover::after {
         );
 }
 
-/* EXTRA SOFT FADE AT BOTTOM */
-
 .hero::after {
     content: "";
     position: absolute;
@@ -253,8 +235,6 @@ button:hover::after {
     pointer-events: none;
     z-index: -1;
 }
-
-/* HERO CONTENT */
 
 .hero .tag,
 .hero h2,
@@ -312,7 +292,6 @@ button:hover::after {
     max-width: 700px;
     margin-bottom: 35px;
 }
-
 
 .album-search-box {
     display: flex;
@@ -565,8 +544,6 @@ footer {
     font-size: 20px;
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
-
-/* GENRE COLOURS */
 
 .genre-card.afrobeats {
     background: linear-gradient(135deg, #F0783C, #9E3F20);
@@ -1015,73 +992,242 @@ footer {
 }
 
 /* =================================
-   MOBILE
+   VANTA CAPSULES
+   GLASS CONTAINER
 ================================= */
 
-@media (max-width: 700px) {
+.capsule-page {
+    min-height: 100vh;
+    padding: 45px 7%;
+    text-align: center;
+}
 
-    header {
-        flex-direction: column;
-        gap: 20px;
+.capsule-page h1 {
+    font-size: 42px;
+    color: #F0783C;
+}
+
+.capsule-intro {
+    color: #aaa;
+    margin-bottom: 35px;
+}
+
+.capsule-top {
+    width: 180px;
+    height: 22px;
+    margin: auto;
+    border-radius: 50%;
+    background: linear-gradient(#eee, #777);
+    box-shadow: 0 5px 15px #000;
+}
+
+.capsule-container {
+    width: 280px;
+    height: 390px;
+    margin: 35px auto;
+    position: relative;
+    border: 3px solid rgba(255,255,255,.65);
+    border-radius: 48% 48% 35% 35%;
+    background: linear-gradient(
+        135deg,
+        rgba(255,255,255,.17),
+        rgba(255,255,255,.02),
+        rgba(184,92,50,.12)
+    );
+    box-shadow:
+        inset 8px 0 20px rgba(255,255,255,.12),
+        0 0 35px rgba(240,120,60,.13);
+    overflow: hidden;
+}
+
+.capsule-container::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 18%;
+    width: 12px;
+    height: 100%;
+    background: rgba(255,255,255,.15);
+    filter: blur(5px);
+    pointer-events: none;
+}
+
+.avatar-space {
+    position: absolute;
+    inset: -300px 15px 15px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    align-content: flex-end;
+    flex-wrap: wrap;
+    gap: 9px;
+    padding: 15px;
+    overflow: visible;
+    z-index: 2;
+}
+
+.tiny-avatar {
+    width: 37px;
+    height: 37px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #B85C32;
+    border: 2px solid white;
+    font-size: 19px;
+    box-shadow: 0 0 12px rgba(240,120,60,.5);
+
+    animation: capsuleSlowDrop 2.8s cubic-bezier(.18,.75,.25,1) both !important;
+}
+
+/* SLOW FALL AND SOFT LANDING */
+
+@keyframes capsuleSlowDrop {
+    0% {
+        transform: translateY(-400px) scale(.5) rotate(-15deg);
+        opacity: 0;
     }
 
-    nav {
-        gap: 15px;
-        flex-wrap: wrap;
-        justify-content: center;
+    50% {
+        opacity: 1;
     }
 
-    .hero {
-        min-height: 520px;
-        padding: 80px 7%;
+    75% {
+        transform: translateY(12px) scale(1.08) rotate(6deg);
     }
 
-    .hero-image {
-        object-position: center top;
-        opacity: 0.65;
+    88% {
+        transform: translateY(-6px) scale(.96) rotate(-3deg);
     }
 
-    .hero-image-wrapper::after {
-        background:
-            linear-gradient(
-                to right,
-                #080808 0%,
-                transparent 25%,
-                transparent 75%,
-                #080808 100%
-            ),
-            linear-gradient(
-                to bottom,
-                rgba(8, 8, 8, 0.1),
-                transparent 35%,
-                #080808 100%
-            );
-    }
-
-    .premium-glow-btn {
-        top: 155px;
-        left: 12px;
-        padding: 11px 17px;
-    }
-
-    .search-box {
-        flex-direction: column;
-    }
-
-    .player-box {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .code-boxes {
-        gap: 5px;
-    }
-
-    .code-boxes input {
-        width: 40px;
-        height: 48px;
+    100% {
+        transform: translateY(0) scale(1) rotate(0);
+        opacity: 1;
     }
 }
+
+.capsule-count {
+    color: #F0783C;
+    font-size: 17px;
+    margin: 20px;
+}
+
+.capsule-button {
+    background: #B85C32;
+    color: white;
+    border: none;
+    border-radius: 30px;
+    padding: 14px 25px;
+    margin: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: .3s;
+}
+
+.capsule-button:hover {
+    background: #F0783C;
+    transform: translateY(-3px);
+}
+
+.capsule-input {
+    display: block;
+    box-sizing: border-box;
+    width: min(100%, 350px);
+    margin: 12px auto;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid #444;
+    background: #151515;
+    color: white;
+}
+
+.capsule-section {
+    max-width: 500px;
+    margin: 35px auto;
+    padding: 25px;
+    background: #151515;
+    border-radius: 18px;
+}
+
+.capsule-section h2 {
+    color: #F0783C;
+}
+
+.capsule-result {
+    display: none;
+    max-width: 500px;
+    margin: 25px auto;
+    padding: 20px;
+    background: #151515;
+    border: 1px solid #B85C32;
+    border-radius: 15px;
+    overflow-wrap: anywhere;
+}
+
+.capsule-result a {
+    color: #F0783C;
+}
+
+.capsule-status {
+    color: #F0783C;
+    min-height: 24px;
+    margin-top: 12px;
+}
+
+.capsule-person {
+    color: white;
+    display: inline-block;
+    margin: 5px;
+    padding: 8px 12px;
+    background: #222;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+.capsule-message-card {
+    background: #222;
+    border-left: 3px solid #F0783C;
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 10px;
+    text-align: left;
+    color: white;
+    overflow-wrap: anywhere;
+}
+
+.capsule-message-card small {
+    color: #aaa;
+}
+
+.avatar-options {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 15px auto;
+}
+
+.avatar-choice {
+    background: #252525;
+    border: 1px solid #555;
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.avatar-choice.selected {
+    border: 2px solid #F0783C;
+    background: #59301f;
+}
+
+.capsule-hidden {
+    display: none;
+}
+
 /* =================================
    VANTA SIGNATURE FOOTER
 ================================= */
@@ -1177,4 +1323,99 @@ footer {
 
 .carino-name {
     font-size: 35px;
+}
+
+/* =================================
+   MOBILE
+================================= */
+
+@media (max-width: 700px) {
+
+    header {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    nav {
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .hero {
+        min-height: 520px;
+        padding: 80px 7%;
+    }
+
+    .hero-image {
+        object-position: center top;
+        opacity: 0.65;
+    }
+
+    .hero-image-wrapper::after {
+        background:
+            linear-gradient(
+                to right,
+                #080808 0%,
+                transparent 25%,
+                transparent 75%,
+                #080808 100%
+            ),
+            linear-gradient(
+                to bottom,
+                rgba(8, 8, 8, 0.1),
+                transparent 35%,
+                #080808 100%
+            );
+    }
+
+    .premium-glow-btn {
+        top: 155px;
+        left: 12px;
+        padding: 11px 17px;
+    }
+
+    .search-box {
+        flex-direction: column;
+    }
+
+    .player-box {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .code-boxes {
+        gap: 5px;
+    }
+
+    .code-boxes input {
+        width: 40px;
+        height: 48px;
+    }
+
+    .capsule-page {
+        padding: 30px 5%;
+    }
+
+    .capsule-page h1 {
+        font-size: 34px;
+    }
+
+    .capsule-section {
+        padding: 18px;
+    }
+}
+
+/* =================================
+   REDUCED MOTION ACCESSIBILITY
+================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .tiny-avatar {
+        animation-duration: 0.01ms;
+    }
+
+    * {
+        scroll-behavior: auto !important;
+    }
 }
