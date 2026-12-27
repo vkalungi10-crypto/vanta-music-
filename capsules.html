@@ -4,37 +4,61 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
 <title>Vanta Capsules</title>
 <link rel="stylesheet" href="style.css">
 
 <style>
+/* =====================================
+   VANTA CAPSULES - RESPONSIVE DESIGN
+===================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
 .capsule-page {
     min-height: 100vh;
+    width: 100%;
+    max-width: 100%;
     padding: 45px 7%;
     text-align: center;
 }
 
 .capsule-page h1 {
-    font-size: 42px;
+    font-size: clamp(28px, 6vw, 42px);
     color: #F0783C;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
 }
 
 .capsule-intro {
     color: #aaa;
     margin-bottom: 30px;
+    line-height: 1.6;
 }
 
+/* GLASS CAPSULE */
+
 .capsule-container {
-    width: 280px;
+    width: min(280px, 100%);
     height: 390px;
     margin: 15px auto 35px;
     position: relative;
     border: 3px solid rgba(255,255,255,.65);
     border-radius: 48% 48% 35% 35%;
-    background: linear-gradient(135deg,
+    background: linear-gradient(
+        135deg,
         rgba(255,255,255,.17),
         rgba(255,255,255,.02),
-        rgba(184,92,50,.12));
+        rgba(184,92,50,.12)
+    );
     box-shadow:
         inset 8px 0 20px rgba(255,255,255,.12),
         0 0 35px rgba(240,120,60,.13);
@@ -69,7 +93,7 @@
 }
 
 .capsule-top {
-    width: 180px;
+    width: min(180px, 65%);
     height: 22px;
     margin: auto;
     border-radius: 50%;
@@ -95,6 +119,7 @@
     padding: 15px;
     overflow: hidden;
     pointer-events: none;
+    min-width: 0;
 }
 
 .tiny-avatar {
@@ -129,6 +154,8 @@
         opacity: 1;
     }
 }
+
+/* MESSAGE CENTRE */
 
 .capsule-message-center {
     position: absolute;
@@ -167,6 +194,8 @@
     font-size: 12px;
 }
 
+/* BUTTONS */
+
 .capsule-button {
     background: #B85C32;
     color: white;
@@ -177,6 +206,8 @@
     cursor: pointer;
     font-size: 15px;
     transition: .3s;
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .capsule-button:hover {
@@ -190,10 +221,13 @@
     transform: none;
 }
 
+/* INPUTS */
+
 .capsule-input {
     display: block;
     box-sizing: border-box;
     width: min(100%, 350px);
+    max-width: 100%;
     margin: 12px auto;
     padding: 14px;
     border-radius: 12px;
@@ -204,6 +238,7 @@
 }
 
 .capsule-section {
+    width: 100%;
     max-width: 600px;
     margin: 25px auto;
     padding: 25px;
@@ -217,6 +252,7 @@
 
 .capsule-result {
     display: none;
+    width: 100%;
     max-width: 500px;
     margin: 25px auto;
     padding: 20px;
@@ -228,12 +264,14 @@
 
 .capsule-result a {
     color: #F0783C;
+    overflow-wrap: anywhere;
 }
 
 .capsule-status {
     color: #F0783C;
     min-height: 24px;
     margin-top: 12px;
+    overflow-wrap: anywhere;
 }
 
 .capsule-message-card {
@@ -250,6 +288,8 @@
 .capsule-message-card small {
     color: #aaa;
 }
+
+/* AVATAR OPTIONS */
 
 .avatar-options {
     display: flex;
@@ -282,12 +322,15 @@
 
 .chat-people {
     display: grid;
+    grid-template-columns: 1fr;
     gap: 10px;
     margin-top: 20px;
+    min-width: 0;
 }
 
 .chat-person-button {
     width: 100%;
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 14px;
@@ -318,6 +361,11 @@
     flex-shrink: 0;
 }
 
+.chat-person-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 .chat-person-info strong {
     display: block;
     color: white;
@@ -330,6 +378,8 @@
 /* PRIVATE CHAT WINDOW */
 
 .private-chat {
+    width: 100%;
+    min-width: 0;
     margin-top: 25px;
     padding: 18px;
     background: #101010;
@@ -341,6 +391,7 @@
 .private-chat-header {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 12px;
     padding-bottom: 15px;
     border-bottom: 1px solid #333;
@@ -357,9 +408,16 @@
     font-size: 12px;
 }
 
+.private-chat-header > div:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 .private-chat-messages {
     height: 300px;
+    min-width: 0;
     overflow-y: auto;
+    overflow-x: hidden;
     padding: 15px 3px;
     display: flex;
     flex-direction: column;
@@ -368,6 +426,8 @@
 
 .private-message {
     max-width: 82%;
+    min-width: 0;
+    box-sizing: border-box;
     padding: 12px 15px;
     border-radius: 15px;
     background: #292929;
@@ -398,6 +458,7 @@
     display: flex;
     gap: 8px;
     align-items: center;
+    min-width: 0;
 }
 
 .private-chat-form input {
@@ -417,9 +478,28 @@
     padding: 25px 10px;
 }
 
-@media(max-width:500px) {
+/* =====================================
+   TABLET
+===================================== */
+
+@media (max-width: 900px) {
     .capsule-page {
-        padding: 30px 5%;
+        padding-left: 5%;
+        padding-right: 5%;
+    }
+
+    .capsule-section {
+        max-width: 100%;
+    }
+}
+
+/* =====================================
+   MOBILE PHONES
+===================================== */
+
+@media (max-width: 500px) {
+    .capsule-page {
+        padding: 30px 4%;
     }
 
     .capsule-page h1 {
@@ -427,7 +507,44 @@
     }
 
     .capsule-section {
-        padding: 18px;
+        padding: 16px 12px;
+    }
+
+    .capsule-container {
+        height: 370px;
+    }
+
+    .capsule-message-center {
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        padding: 8px;
+    }
+
+    .avatar-space {
+        inset: 25px 8px 140px;
+        gap: 7px;
+        padding: 8px;
+    }
+
+    .tiny-avatar {
+        width: 33px;
+        height: 33px;
+        font-size: 17px;
+    }
+
+    .chat-person-button {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .private-chat {
+        padding: 12px;
+    }
+
+    .private-chat-messages {
+        height: 260px;
+        padding: 12px 2px;
     }
 
     .private-chat-form {
@@ -439,11 +556,65 @@
         width: 100%;
         box-sizing: border-box;
     }
+
+    .capsule-button {
+        padding: 12px 18px;
+        margin: 6px 3px;
+    }
+
+    .capsule-result {
+        padding: 15px;
+    }
 }
 
-@media(prefers-reduced-motion:reduce) {
+/* VERY SMALL PHONES */
+
+@media (max-width: 350px) {
+    .capsule-page {
+        padding-left: 3%;
+        padding-right: 3%;
+    }
+
+    .capsule-section {
+        padding: 12px 9px;
+    }
+
+    .capsule-container {
+        height: 350px;
+    }
+
+    .tiny-avatar {
+        width: 29px;
+        height: 29px;
+        font-size: 15px;
+    }
+
+    .capsule-message-center {
+        height: 110px;
+    }
+}
+
+/* TOUCHSCREEN */
+
+@media (hover: none) {
+    .capsule-container:hover,
+    .chat-person-button:hover,
+    .capsule-button:hover {
+        transform: none;
+    }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
     .tiny-avatar {
         animation: none !important;
+    }
+
+    .capsule-container,
+    .capsule-button,
+    .chat-person-button {
+        transition: none !important;
     }
 }
 </style>
@@ -554,15 +725,15 @@
         <p class="capsule-status" id="openStatus"></p>
     </section>
 
-    <!-- PEOPLE COUNT ABOVE GLASS -->
+    <!-- PEOPLE COUNT -->
 
     <div class="capsule-count">
         <span id="peopleCount">0</span> People in your capsule
     </div>
 
-    <!-- GLASS CAPSULE: ONLY ICONS AND MESSAGE CENTER -->
-
     <div class="capsule-top"></div>
+
+    <!-- GLASS CAPSULE -->
 
     <div class="capsule-container"
         id="mainGlassCapsule"
@@ -584,7 +755,6 @@
             </div>
 
         </div>
-
     </div>
 
     <p style="color:#888;font-size:13px;">
@@ -885,7 +1055,6 @@ async function createCapsule() {
         await loadChatPeople();
         await openCapsule();
 
-        document.getElementById("capsule-count");
     } catch (error) {
         status.textContent = error.message;
     } finally {
