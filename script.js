@@ -1,3 +1,4 @@
+
 // =====================================
 // VANTA MUSIC
 // =====================================
@@ -5,6 +6,7 @@
 function showMessage() {
     alert("Welcome to Vanta Music!");
 }
+
 
 // =====================================
 // MAIN AUDIO PLAYER
@@ -18,6 +20,222 @@ let currentIndex = -1;
 let shuffleEnabled = false;
 
 window.vantaAlbumTracks = [];
+
+
+// =====================================
+// VANTA VIDEO LOADING SYSTEM
+// =====================================
+
+let vantaVideoRequestId = 0;
+
+function setVideoLoading(loading, message = "Finding videos...") {
+    const bar = document.getElementById("vantaVideoLoading");
+    const text = document.getElementById("vantaLoadingText");
+
+    if (bar) {
+        bar.classList.toggle("active", loading);
+    }
+
+    if (text) {
+        text.textContent = message;
+    }
+}
+
+function setVideoMessage(message) {
+    const element = document.getElementById("vantaVideoMessage");
+
+    if (element) {
+        element.textContent = message;
+    }
+}
+
+function playVantaVideo(video) {
+    const videoId = video?.id?.videoId || video?.videoId;
+
+    if (!videoId) {
+        setVideoMessage("This video cannot be played.");
+        return;
+    }
+
+    const playerFrame = document.getElementById("youtubePlayer");
+
+    if (!playerFrame) return;
+
+    playerFrame.src =
+        `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`;
+
+    const title =
+        video.snippet?.title ||
+        video.title ||
+        "YouTube music video";
+
+    setVideoMessage(`Now playing: ${title}`);
+
+    document.getElementById("vantaVideoSection")
+        ?.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+}
+
+function renderVantaVideoResults(videos, autoplayFirst = false) {
+    const container =
+        document.getElementById("vantaVideoResults");
+
+    if (!container) return;
+
+    container.replaceChildren();
+
+    videos.forEach(video => {
+        const videoId =
+            video.id?.videoId || video.videoId;
+
+        if (!videoId) return;
+
+        const snippet = video.snippet || {};
+
+        const title =
+            snippet.title ||
+            video.title ||
+            "Untitled video";
+
+        const channel =
+            snippet.channelTitle ||
+            video.channelTitle ||
+            "YouTube";
+
+        const thumbnail =
+            snippet.thumbnails?.medium?.url ||
+            snippet.thumbnails?.high?.url ||
+            snippet.thumbnails?.default?.url ||
+            `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/mqdefault.jpg`;
+
+        const card = document.createElement("article");
+        card.className = "vanta-video-card";
+
+        const image = document.createElement("img");
+        image.src = thumbnail;
+        image.alt = title;
+        image.loading = "lazy";
+
+        const heading = document.createElement("h3");
+        heading.textContent = title;
+
+        const channelText = document.createElement("p");
+        channelText.textContent = channel;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "▶ Play Video";
+
+        button.addEventListener("click", () => {
+            playVantaVideo(video);
+        });
+
+        card.append(image, heading, channelText, button);
+        container.appendChild(card);
+    });
+
+    if (autoplayFirst && videos.length) {
+        playVantaVideo(videos[0]);
+    }
+}
+
+
+// =====================================
+// SEARCH VANTA VIDEOS
+// =====================================
+
+async function searchVantaVideos(searchTerm = "") {
+    const input =
+        document.getElementById("vantaVideoSearchInput");
+
+    const query =
+        (searchTerm || input?.value || "").trim();
+
+    if (!query) {
+        setVideoMessage("Enter a song or artist name to search.");
+        input?.focus();
+        return;
+    }
+
+    if (input) {
+        input.value = query;
+    }
+
+    const requestId = ++vantaVideoRequestId;
+
+    const results =
+        document.getElementById("vantaVideoResults");
+
+    const videoPlayer =
+        document.getElementById("youtubePlayer");
+
+    if (results) {
+        results.replaceChildren();
+    }
+
+    if (videoPlayer) {
+        videoPlayer.src = "about:blank";
+    }
+
+    setVideoMessage("Searching YouTube for your music videos...");
+    setVideoLoading(true, "Searching videos...");
+
+    try {
+        const response = await fetch(
+            `/api/youtube?q=${encodeURIComponent(query)}`
+        );
+
+        const data = await response.json();
+
+        if (requestId !== vantaVideoRequestId) return;
+
+        if (!response.ok) {
+            throw new Error(
+                data.error?.message ||
+                data.error ||
+                "YouTube search failed."
+            );
+        }
+
+        const videos = Array.isArray(data.videos)
+            ? data.videos
+            : [];
+
+        const playableVideos = videos.filter(video =>
+            video.id?.videoId || video.videoId
+        );
+
+        if (!playableVideos.length) {
+            setVideoMessage(
+                "No music videos found. Try another search."
+            );
+
+            return;
+        }
+
+        renderVantaVideoResults(playableVideos);
+
+        setVideoMessage(
+            `Found ${playableVideos.length} music video result(s). Choose one to watch.`
+        );
+
+    } catch (error) {
+        console.error("Vanta Video search error:", error);
+
+        if (requestId === vantaVideoRequestId) {
+            setVideoMessage(
+                error.message || "Could not load videos. Please try again."
+            );
+        }
+
+    } finally {
+        if (requestId === vantaVideoRequestId) {
+            setVideoLoading(false);
+        }
+    }
+}
 
 
 // =====================================
@@ -111,18 +329,6 @@ function addSongChoiceStyles() {
         .vanta-choice-actions button:disabled {
             opacity: 0.55;
             cursor: wait;
-        }
-
-        .vanta-video-status {
-            color: #F0783C;
-            margin: 12px 0;
-        }
-
-        .youtube-section .video-container iframe {
-            width: 100%;
-            aspect-ratio: 16 / 9;
-            height: auto;
-            border: 0;
         }
     `;
 
@@ -300,7 +506,7 @@ function resetSongChoiceLabels() {
 
 
 // =====================================
-// YOUTUBE VIDEO PLAYBACK INSIDE VANTA
+// WATCH A SONG'S MUSIC VIDEO
 // =====================================
 
 async function watchSongVideo(song) {
@@ -325,46 +531,39 @@ async function watchSongVideo(song) {
         return;
     }
 
+    const input =
+        document.getElementById("vantaVideoSearchInput");
+
+    if (input) {
+        input.value = query;
+    }
+
     const videoSection =
-        document.querySelector(".youtube-section");
+        document.getElementById("vantaVideoSection");
+
+    videoSection?.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+    const requestId = ++vantaVideoRequestId;
+
+    const results =
+        document.getElementById("vantaVideoResults");
 
     const videoPlayer =
         document.getElementById("youtubePlayer");
 
-    if (!videoPlayer) {
-        alert("The Vanta video player could not be found.");
-        return;
+    if (results) {
+        results.replaceChildren();
     }
 
-    let status =
-        document.getElementById("vantaVideoStatus");
-
-    if (!status && videoSection) {
-        status = document.createElement("p");
-        status.id = "vantaVideoStatus";
-        status.className = "vanta-video-status";
-
-        const heading = videoSection.querySelector("h2");
-
-        if (heading) {
-            heading.insertAdjacentElement("afterend", status);
-        } else {
-            videoSection.prepend(status);
-        }
+    if (videoPlayer) {
+        videoPlayer.src = "about:blank";
     }
 
-    if (status) {
-        status.textContent = "Finding the music video...";
-    }
-
-    videoPlayer.src = "about:blank";
-
-    if (videoSection) {
-        videoSection.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
-    }
+    setVideoMessage(`Finding the video for ${query}...`);
+    setVideoLoading(true, "Finding your music video...");
 
     try {
         const response = await fetch(
@@ -372,6 +571,8 @@ async function watchSongVideo(song) {
         );
 
         const data = await response.json();
+
+        if (requestId !== vantaVideoRequestId) return;
 
         if (!response.ok) {
             throw new Error(
@@ -382,40 +583,32 @@ async function watchSongVideo(song) {
         }
 
         const videos = Array.isArray(data.videos)
-            ? data.videos
+            ? data.videos.filter(video =>
+                video.id?.videoId || video.videoId
+            )
             : [];
 
-        const match = videos.find(
-            video => video.id?.videoId
-        );
-
-        if (!match) {
-            if (status) {
-                status.textContent =
-                    "No playable video was found. Try another search.";
-            }
-
+        if (!videos.length) {
+            setVideoMessage(
+                "No playable video was found. Try another search."
+            );
             return;
         }
 
-        const videoId = match.id.videoId;
-
-        videoPlayer.src =
-            `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`;
-
-        if (status) {
-            status.textContent =
-                `Now playing: ${match.snippet?.title || "YouTube music video"}`;
-        }
+        renderVantaVideoResults(videos, true);
 
     } catch (error) {
         console.error("YouTube video error:", error);
 
-        if (status) {
-            status.textContent =
-                "Could not load the video. Please try again.";
-        } else {
-            alert("Could not load the YouTube video. Please try again.");
+        if (requestId === vantaVideoRequestId) {
+            setVideoMessage(
+                "Could not load the video. Please try again."
+            );
+        }
+
+    } finally {
+        if (requestId === vantaVideoRequestId) {
+            setVideoLoading(false);
         }
     }
 }
@@ -1390,4 +1583,28 @@ async function verifyVantaCode() {
 document.addEventListener("DOMContentLoaded", () => {
     setupCodeInputs();
     playSongFromLink();
+
+    // Allow Enter to search music.
+    document.getElementById("searchInput")
+        ?.addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                searchMusic();
+            }
+        });
+
+    // Allow Enter to search albums.
+    document.getElementById("albumSearchInput")
+        ?.addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                searchAlbums();
+            }
+        });
+
+    // Allow Enter to search videos.
+    document.getElementById("vantaVideoSearchInput")
+        ?.addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                searchVantaVideos();
+            }
+        });
 });

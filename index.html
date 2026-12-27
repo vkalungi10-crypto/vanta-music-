@@ -10,6 +10,257 @@
     <link rel="stylesheet" href="style.css">
 
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+
+    <style>
+        /* =================================
+           VANTA VIDEO SEARCH
+        ================================= */
+
+        .youtube-section {
+            width: 100%;
+            max-width: 1100px;
+            margin: 60px auto;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .youtube-section h2 {
+            margin-bottom: 10px;
+        }
+
+        .youtube-section > p {
+            color: #aaa;
+            margin-bottom: 22px;
+        }
+
+        .vanta-video-search {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+            max-width: 750px;
+            margin: 25px auto;
+        }
+
+        .vanta-video-search input {
+            flex: 1;
+            min-width: 0;
+            padding: 15px 18px;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 12px;
+            outline: none;
+            background: #151515;
+            color: white;
+            font-size: 15px;
+        }
+
+        .vanta-video-search input:focus {
+            border-color: #F0783C;
+            box-shadow: 0 0 15px rgba(240,120,60,0.15);
+        }
+
+        .vanta-video-search button {
+            padding: 14px 22px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg,#B85C32,#F0783C);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* CRYSTAL GLASS LOADING BAR */
+
+        .vanta-loading-wrap {
+            display: none;
+            width: 100%;
+            max-width: 750px;
+            margin: 22px auto;
+            padding: 15px 18px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+            background: linear-gradient(
+                135deg,
+                rgba(255,255,255,0.13),
+                rgba(255,255,255,0.025)
+            );
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow:
+                0 8px 30px rgba(0,0,0,0.25),
+                inset 0 1px 1px rgba(255,255,255,0.2);
+        }
+
+        .vanta-loading-wrap.active {
+            display: block;
+        }
+
+        .vanta-loading-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            color: white;
+            font-size: 13px;
+        }
+
+        #vantaLoadingText {
+            color: #F0783C;
+        }
+
+        .vanta-loading-track {
+            height: 8px;
+            width: 100%;
+            overflow: hidden;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.12);
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.5);
+        }
+
+        .vanta-loading-progress {
+            width: 35%;
+            height: 100%;
+            border-radius: 20px;
+            background: linear-gradient(
+                90deg,
+                rgba(255,255,255,0.65),
+                #F0783C,
+                #ffffff
+            );
+            box-shadow: 0 0 15px rgba(240,120,60,0.8);
+            animation: vantaGlassLoading 1.3s ease-in-out infinite;
+        }
+
+        @keyframes vantaGlassLoading {
+            0% {
+                transform: translateX(-120%);
+            }
+            100% {
+                transform: translateX(320%);
+            }
+        }
+
+        /* VIDEO PLAYER */
+
+        .video-container {
+            width: 100%;
+            max-width: 850px;
+            margin: 30px auto;
+            overflow: hidden;
+            border-radius: 18px;
+            background: #111;
+            border: 1px solid rgba(255,255,255,0.12);
+            box-shadow: 0 10px 35px rgba(0,0,0,0.4);
+        }
+
+        .video-container iframe {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border: 0;
+        }
+
+        /* VIDEO RESULTS */
+
+        #vantaVideoResults {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
+            gap: 20px;
+            width: 100%;
+            margin: 25px auto;
+            text-align: left;
+        }
+
+        .vanta-video-card {
+            min-width: 0;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            background: #151515;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .vanta-video-card:hover {
+            transform: translateY(-5px);
+            border-color: #B85C32;
+        }
+
+        .vanta-video-card img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+        }
+
+        .vanta-video-card h3 {
+            padding: 13px 13px 5px;
+            color: white;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .vanta-video-card p {
+            padding: 0 13px 12px;
+            color: #aaa;
+            font-size: 12px;
+        }
+
+        .vanta-video-card button {
+            width: calc(100% - 26px);
+            margin: 0 13px 14px;
+            padding: 11px;
+            border: 0;
+            border-radius: 9px;
+            background: #B85C32;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .vanta-video-card button:hover {
+            background: #F0783C;
+        }
+
+        #vantaVideoMessage {
+            color: #aaa;
+            margin: 20px 0;
+        }
+
+        @media(max-width:600px) {
+            .youtube-section {
+                padding: 25px 14px;
+                margin: 35px auto;
+            }
+
+            .vanta-video-search {
+                flex-direction: column;
+            }
+
+            .vanta-video-search button {
+                width: 100%;
+            }
+
+            #vantaVideoResults {
+                grid-template-columns: repeat(2,minmax(0,1fr));
+                gap: 12px;
+            }
+
+            .vanta-video-card h3 {
+                font-size: 13px;
+            }
+        }
+
+        @media(max-width:360px) {
+            #vantaVideoResults {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            .vanta-loading-progress {
+                animation-duration: 3s;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -113,13 +364,52 @@
 
         </section>
 
-        <!-- YOUTUBE MUSIC VIDEOS -->
-        <section class="youtube-section">
+        <!-- VANTA VIDEO -->
+        <section class="youtube-section" id="vantaVideoSection">
 
             <h2>Vanta Video</h2>
-            <p>Watch your favourite music videos.</p>
 
+            <p>Discover and watch your favourite music videos.</p>
+
+            <!-- VIDEO SEARCH -->
+            <div class="vanta-video-search">
+
+                <input
+                    type="text"
+                    id="vantaVideoSearchInput"
+                    placeholder="Search music videos..."
+                    autocomplete="off"
+                >
+
+                <button
+                    type="button"
+                    onclick="searchVantaVideos()">
+                    Search Videos
+                </button>
+
+            </div>
+
+            <!-- CRYSTAL GLASS LOADING BAR -->
+            <div
+                class="vanta-loading-wrap"
+                id="vantaVideoLoading"
+                role="status"
+                aria-live="polite">
+
+                <div class="vanta-loading-top">
+                    <span>VANTA VIDEO</span>
+                    <span id="vantaLoadingText">Finding videos...</span>
+                </div>
+
+                <div class="vanta-loading-track">
+                    <div class="vanta-loading-progress"></div>
+                </div>
+
+            </div>
+
+            <!-- VIDEO PLAYER -->
             <div class="video-container">
+
                 <iframe
                     id="youtubePlayer"
                     src="about:blank"
@@ -127,7 +417,15 @@
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowfullscreen>
                 </iframe>
+
             </div>
+
+            <!-- VIDEO RESULTS -->
+            <p id="vantaVideoMessage">
+                Search for a music video to get started.
+            </p>
+
+            <div id="vantaVideoResults"></div>
 
         </section>
 
