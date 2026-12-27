@@ -7,6 +7,59 @@ const crypto = require("crypto");
 const { Resend } = require("resend");
 
 const app = express();
+// =====================================
+// YOUTUBE DATA API
+// =====================================
+
+app.get("/api/youtube", async (req, res) => {
+    try {
+        const query = req.query.q;
+
+        if (!query) {
+            return res.status(400).json({
+                error: "Please enter a song or artist name."
+            });
+        }
+
+        const apiKey = process.env.YOUTUBE_API_KEY;
+
+        if (!apiKey) {
+            return res.status(500).json({
+                error: "YouTube API key is missing."
+            });
+        }
+
+        const url = new URL("https://www.googleapis.com/youtube/v3/search");
+
+        url.search = new URLSearchParams({
+            part: "snippet",
+            q: `${query} official music video`,
+            type: "video",
+            videoCategoryId: "10",
+            maxResults: "10",
+            key: apiKey
+        });
+
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (!response.ok) {
+            console.error("YouTube API error:", data);
+            return res.status(response.status).json(data);
+        }
+
+        res.json({
+            videos: data.items || []
+        });
+
+    } catch (error) {
+        console.error("YouTube search error:", error);
+
+        res.status(500).json({
+            error: "YouTube search failed."
+        });
+    }
+});
 const PORT = process.env.PORT || 3000;
 
 const resend = new Resend(process.env.RESEND_API_KEY);
