@@ -1,63 +1,152 @@
 
+// =====================================
+// VANTA MUSIC - FAVOURITES
+// =====================================
+
+const genreArtists = {
+    "Afrobeats": [
+        "Burna Boy", "Rema", "Wizkid",
+        "Ayra Starr", "Davido", "Asake", "Tems"
+    ],
+    "Hip-Hop": [
+        "Drake", "Kendrick Lamar", "Travis Scott",
+        "J. Cole", "21 Savage", "Eminem"
+    ],
+    "R&B": [
+        "The Weeknd", "SZA", "Chris Brown",
+        "Giveon", "Brent Faiyaz", "H.E.R."
+    ],
+    "Pop": [
+        "Taylor Swift", "Justin Bieber",
+        "Ariana Grande", "Dua Lipa",
+        "Ed Sheeran", "Billie Eilish"
+    ],
+    "Gospel": [
+        "Sinach", "Nathaniel Bassey",
+        "Maverick City Music", "Hillsong Worship",
+        "Elevation Worship"
+    ],
+    "Dancehall": [
+        "Vybz Kartel", "Popcaan", "Shenseea",
+        "Spice", "Masicka", "Bounty Killer"
+    ]
+};
+
+
+// =====================================
+// LOAD GENRE MUSIC
+// =====================================
+
 async function openGenre(genre) {
     const results = document.getElementById("genreResults");
 
-    results.innerHTML = `<h2>${genre} Music</h2><p>Finding songs...</p>`;
+    if (!results) {
+        console.error("genreResults section not found.");
+        return;
+    }
 
-    try {
-        const response = await fetch(
-            `/api/search?q=${encodeURIComponent(genre)}`
-        );
+    const artists = genreArtists[genre];
 
-        const data = await response.json();
+    if (!artists) {
+        results.textContent = "Genre not found.";
+        return;
+    }
 
-        if (!response.ok) {
-            throw new Error("Music search failed.");
+    results.innerHTML = `
+        <h2>${genre} Music</h2>
+        <p>Finding songs for you...</p>
+    `;
+
+    results.scrollIntoView({ behavior: "smooth" });
+
+    const grid = document.createElement("div");
+    grid.className = "artist-grid";
+
+    results.innerHTML = `<h2>${genre} Music</h2>`;
+    results.appendChild(grid);
+
+    let allSongs = [];
+
+    for (const artist of artists) {
+        try {
+            const response = await fetch(
+                `/api/search?q=${encodeURIComponent(artist)}`
+            );
+
+            if (!response.ok) {
+                console.error("Search failed:", artist);
+                continue;
+            }
+
+            const data = await response.json();
+
+            const songs = (data.songs || []).filter(song => {
+                return (
+                    song.trackName &&
+                    song.artistName &&
+                    song.trackId &&
+                    song.artistName.toLowerCase() === artist.toLowerCase()
+                );
+            });
+
+            allSongs.push(...songs.slice(0, 3));
+
+        } catch (error) {
+            console.error("Could not load:", artist, error);
         }
+    }
 
-        results.innerHTML = `<h2>${genre} Music</h2>`;
+    if (allSongs.length === 0) {
+        grid.innerHTML = `
+            <p>No songs found for ${genre}. Please try again.</p>
+        `;
+        return;
+    }
 
-        if (!data.results || data.results.length === 0) {
-            results.innerHTML += "<p>No songs found.</p>";
-            return;
-        }
+    // Remove duplicate tracks
+    const uniqueSongs = [
+        ...new Map(
+            allSongs.map(song => [song.trackId, song])
+        ).values()
+    ];
 
-        const grid = document.createElement("div");
-        grid.className = "artist-grid";
+    uniqueSongs.forEach(song => {
+        const card = document.createElement("div");
+        card.className = "artist-card";
 
-        data.results.forEach(song => {
-            const card = document.createElement("div");
-            card.className = "artist-card";
+        const image = document.createElement("img");
+        image.src = song.artworkUrl100 || "";
+        image.alt = song.trackName;
+        image.loading = "lazy";
 
-            const image = document.createElement("img");
-            image.src = song.artworkUrl100;
-            image.alt = song.trackName;
+        const title = document.createElement("h3");
+        title.textContent = song.trackName;
 
-            const title = document.createElement("h3");
-            title.textContent = song.trackName;
+        const artist = document.createElement("p");
+        artist.textContent = song.artistName;
 
-            const artist = document.createElement("p");
-            artist.textContent = song.artistName;
+        const playButton = document.createElement("button");
+        playButton.textContent = "▶ Play Audio";
 
-            const link = document.createElement("a");
-            link.href = song.trackViewUrl;
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-            link.textContent = "View song";
-
-            card.append(image, title, artist, link);
-            grid.appendChild(card);
+        playButton.addEventListener("click", () => {
+            window.location.href =
+                `index.html?play=${encodeURIComponent(song.trackId)}`;
         });
 
-        results.appendChild(grid);
-
-    } catch (error) {
-        results.innerHTML = "<p>Could not load music. Try again.</p>";
-    }
+        card.append(image, title, artist, playButton);
+        grid.appendChild(card);
+    });
 }
+
+
+// =====================================
+// POPULAR ARTIST ALBUMS
+// =====================================
 
 async function openArtistAlbums(artist) {
     const section = document.getElementById("artistAlbums");
+
+    if (!section) return;
 
     section.innerHTML = `
         <h2>${artist}'s Albums</h2>
@@ -68,18 +157,20 @@ async function openArtistAlbums(artist) {
 
     try {
         const response = await fetch(
-            `/api/albums?artist=${encodeURIComponent(artist)}`
+            `/api/albums?q=${encodeURIComponent(artist)}`
         );
 
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error("Could not load albums");
+            throw new Error("Album search failed");
         }
+
+        const albums = data.albums || [];
 
         section.innerHTML = `<h2>${artist}'s Albums</h2>`;
 
-        if (!data.results || data.results.length === 0) {
+        if (!albums.length) {
             section.innerHTML += "<p>No albums found.</p>";
             return;
         }
@@ -87,12 +178,12 @@ async function openArtistAlbums(artist) {
         const grid = document.createElement("div");
         grid.className = "artist-grid";
 
-        data.results.forEach(album => {
+        albums.forEach(album => {
             const card = document.createElement("div");
             card.className = "artist-card";
 
             const image = document.createElement("img");
-            image.src = album.artworkUrl100;
+            image.src = album.artworkUrl100 || "";
             image.alt = album.collectionName;
 
             const title = document.createElement("h3");
@@ -101,33 +192,48 @@ async function openArtistAlbums(artist) {
             const artistName = document.createElement("p");
             artistName.textContent = album.artistName;
 
-          card.append(image, title, artistName);
+            card.append(image, title, artistName);
 
-card.style.cursor = "pointer";
+            card.style.cursor = "pointer";
 
-card.addEventListener("click", () => {
-    openAlbumTracks(album.collectionId, album.collectionName);
-});
+            card.addEventListener("click", () => {
+                openAlbumTracks(
+                    album.collectionId,
+                    album.collectionName
+                );
+            });
 
-grid.appendChild(card);
+            grid.appendChild(card);
         });
 
         section.appendChild(grid);
 
     } catch (error) {
+        console.error(error);
         section.innerHTML = "<p>Could not load albums. Try again.</p>";
     }
 }
 
-// Make each artist card clickable
+
+// =====================================
+// CONNECT POPULAR ARTISTS
+// =====================================
+
 document.querySelectorAll(".artist-link").forEach(card => {
     card.addEventListener("click", () => {
         openArtistAlbums(card.dataset.artist);
     });
 });
 
+
+// =====================================
+// LOAD ALBUM TRACKS
+// =====================================
+
 async function openAlbumTracks(albumId, albumName) {
     const section = document.getElementById("artistAlbums");
+
+    if (!section) return;
 
     section.innerHTML = `
         <h2>${albumName}</h2>
@@ -136,14 +242,16 @@ async function openAlbumTracks(albumId, albumName) {
 
     try {
         const response = await fetch(
-            `/api/album-tracks?id=${encodeURIComponent(albumId)}`
+            `/api/album/${encodeURIComponent(albumId)}`
         );
 
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error("Could not load songs");
+            throw new Error("Track search failed");
         }
+
+        const tracks = data.tracks || [];
 
         section.innerHTML = `
             <h2>${albumName}</h2>
@@ -152,19 +260,20 @@ async function openAlbumTracks(albumId, albumName) {
 
         const trackList = section.querySelector(".album-track-list");
 
-        if (!data.results || data.results.length === 0) {
+        if (!tracks.length) {
             trackList.textContent = "No songs found.";
             return;
         }
 
-        data.results.forEach(track => {
+        tracks.forEach(track => {
             const song = document.createElement("div");
             song.className = "album-track";
 
-            const songTitle = document.createElement("span");
-            songTitle.textContent = track.trackName;
+            const title = document.createElement("span");
+            title.textContent = track.trackName;
 
             const playButton = document.createElement("button");
+
             playButton.textContent = track.previewUrl
                 ? "▶ Play"
                 : "Preview unavailable";
@@ -175,14 +284,15 @@ async function openAlbumTracks(albumId, albumName) {
                 if (!track.previewUrl) return;
 
                 window.location.href =
-    `index.html?play=${encodeURIComponent(track.trackId)}`;
+                    `index.html?play=${encodeURIComponent(track.trackId)}`;
             });
 
-            song.append(songTitle, playButton);
+            song.append(title, playButton);
             trackList.appendChild(song);
         });
 
     } catch (error) {
+        console.error(error);
         section.innerHTML = "<p>Could not load songs. Try again.</p>";
     }
 }
