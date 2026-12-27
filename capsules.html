@@ -25,22 +25,35 @@
         }
 
         .capsule-container {
-            width: 280px;
-            height: 390px;
-            margin: 35px auto;
-            position: relative;
-            border: 3px solid rgba(255,255,255,.65);
-            border-radius: 48% 48% 35% 35%;
-            background: linear-gradient(135deg,
-                rgba(255,255,255,.17),
-                rgba(255,255,255,.02),
-                rgba(184,92,50,.12));
-            box-shadow:
-                inset 8px 0 20px rgba(255,255,255,.12),
-                0 0 35px rgba(240,120,60,.13);
-            overflow: hidden;
-        }
+    width: 280px;
+    height: 390px;
+    margin: 35px auto;
+    position: relative;
+    border: 3px solid rgba(255,255,255,.65);
+    border-radius: 48% 48% 35% 35%;
+    background: linear-gradient(135deg,
+        rgba(255,255,255,.17),
+        rgba(255,255,255,.02),
+        rgba(184,92,50,.12));
+    box-shadow:
+        inset 8px 0 20px rgba(255,255,255,.12),
+        0 0 35px rgba(240,120,60,.13);
+    overflow: hidden;
+    cursor: pointer;
+    transition: .35s ease;
+}
 
+.capsule-container:hover {
+    border-color: #F0783C;
+    box-shadow:
+        inset 8px 0 20px rgba(255,255,255,.12),
+        0 0 45px rgba(240,120,60,.4);
+    transform: scale(1.025);
+}
+
+.capsule-container:active {
+    transform: scale(.98);
+}
         .capsule-container::before {
             content: "";
             position: absolute;
@@ -427,9 +440,13 @@
 
     <div class="capsule-top"></div>
 
-    <div class="capsule-container">
-        <div class="avatar-space" id="avatarSpace"></div>
-    </div>
+   <div class="capsule-container"
+     id="mainGlassCapsule"
+     role="button"
+     tabindex="0"
+     aria-label="Open capsule members"
+     onclick="openCapsulePeople()"
+     onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openCapsulePeople(); }">
 
     <div class="capsule-count">
         <span id="peopleCount">0</span> People in your capsule
@@ -540,6 +557,10 @@
 
         <p class="capsule-status" id="chatStatus"></p>
 
+        <h3 id="capsulePeopleHeading"
+    style="color:#F0783C; margin-top:25px;">
+    People Inside Your Capsule
+</h3>
         <div class="chat-people" id="chatPeople">
             <div class="chat-empty">
                 Open your capsule to see who you can chat with.
@@ -993,8 +1014,12 @@
             document.getElementById("joinName").value = "";
             document.getElementById("joinMessage").value = "";
 
-            await loadCapsule(currentCapsuleId);
-            await loadChatPeople();
+           await loadCapsule(currentCapsuleId);
+
+document.getElementById("privateChatSection")
+    .classList.remove("capsule-hidden");
+
+await loadChatPeople();
 
             document.getElementById("privateChatSection")
                 .scrollIntoView({ behavior: "smooth" });
@@ -1076,7 +1101,46 @@
             button.disabled = false;
         }
     }
+// =====================================
+// OPEN PEOPLE BY TAPPING GLASS CAPSULE
+// =====================================
 
+async function openCapsulePeople() {
+    unlockCapsuleAudio();
+
+    const section = document.getElementById("privateChatSection");
+
+    if (!currentCapsuleId) {
+        currentCapsuleId =
+            localStorage.getItem("vanta_last_capsule");
+    }
+
+    if (!currentCapsuleId || !loadMyAccess(currentCapsuleId)) {
+        document.getElementById("chatStatus").textContent =
+            "Create or join a capsule first to see its members.";
+
+        section.classList.remove("capsule-hidden");
+
+        section.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+        return;
+    }
+
+    section.classList.remove("capsule-hidden");
+
+    document.getElementById("privateChatWindow")
+        .classList.add("capsule-hidden");
+
+    await loadChatPeople();
+
+    section.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
     // =====================================
     // LOAD PEOPLE FOR PRIVATE CHATS
     // =====================================
